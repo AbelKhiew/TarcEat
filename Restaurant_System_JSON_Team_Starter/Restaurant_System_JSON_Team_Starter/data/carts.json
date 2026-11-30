@@ -14,5 +14,14 @@
       }
     ],
     "updatedAt": "2026-11-17T04:00:00.000Z"
+  },
+  {
+    "id": "64cea88c-3b5c-4e3f-9a42-a63109aa0273",
+    "customerId": null,
+    "restaurantId": "restaurant-001",
+    "mode": "pickup",
+    "tableToken": null,
+    "lines": [],
+    "updatedAt": "2026-11-30T06:34:12.609Z"
   }
 ]

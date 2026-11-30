@@ -53,7 +53,7 @@ export default function CartView() {
   };
   const subtotal = cart?.lines.reduce((sum, line) => sum + (menu.find(m => m.id === line.itemId)?.priceSen || 0) * line.quantity, 0) || 0;
   return <div className="stack">
-    <div><p className="eyebrow">Module 5 · Shopping Cart</p><h1>Your food cart</h1><p className="muted">Choose one restaurant and check your items before checkout.</p></div>
+    <div><h1>Your food cart</h1><p className="muted">Choose one restaurant and check your items before checkout.</p></div>
     <section className="panel stack">
       <h2>1. Order details</h2>
       <label>Restaurant<select className="field" value={restaurantId} disabled={!!cart} onChange={e => setRestaurantId(e.target.value)}>

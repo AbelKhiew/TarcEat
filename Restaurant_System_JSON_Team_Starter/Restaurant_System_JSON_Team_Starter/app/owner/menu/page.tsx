@@ -1,5 +1,4 @@
-import Screen from "@/member-3/module-2-catalog/screens/MenuItemList";
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <main className="page"><Screen /></main>;
-}
+// Preserve existing links and form destinations when opening the dashboard.
+export default function Page() { redirect('/owner#menu'); }

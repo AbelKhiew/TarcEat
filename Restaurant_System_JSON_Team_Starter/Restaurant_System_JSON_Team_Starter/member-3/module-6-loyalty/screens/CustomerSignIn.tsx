@@ -16,7 +16,7 @@ export default function CustomerSignIn() {
       setBusy(true);
       setError('');
       const response = await signIn({ accountType: 'customer', email: String(data.get('email')), password: String(data.get('password')) });
-      if (response.ok) router.refresh();
+      if (response.ok) { router.push('/account'); router.refresh(); }
       else setError(response.error.message);
       setBusy(false);
     }}>

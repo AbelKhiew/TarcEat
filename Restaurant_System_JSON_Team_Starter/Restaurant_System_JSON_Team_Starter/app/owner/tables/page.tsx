@@ -1,8 +1,4 @@
-import Screen from '@/member-1/module-3-tables/screens/TableList';
-import MemberNavigation from '@/member-1/screens/MemberNavigation';
+import { redirect } from 'next/navigation';
 
-export const dynamic = 'force-dynamic';
-
-export default function Page() {
-  return <><MemberNavigation /><main className="page"><Screen /></main></>;
-}
+// Preserve existing links and form destinations when opening the dashboard.
+export default function Page() { redirect('/owner#tables'); }

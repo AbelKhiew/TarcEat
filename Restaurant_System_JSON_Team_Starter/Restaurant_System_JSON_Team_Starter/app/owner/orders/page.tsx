@@ -1,5 +1,4 @@
-import Screen from "@/member-2/module-4-orders/screens/KitchenQueue";
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <main className="page"><Screen /></main>;
-}
+// Preserve existing links and form destinations when opening the dashboard.
+export default function Page() { redirect('/owner#orders'); }

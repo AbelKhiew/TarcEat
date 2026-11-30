@@ -14,5 +14,21 @@
     "deliveryFeeSen": 0,
     "totalSen": 1272,
     "issuedAt": "2026-11-17T04:00:00.000Z"
+  },
+  {
+    "id": "091cc616-a42b-4906-aaec-29973e152cc2",
+    "receiptNumber": "TE-MX2W9Q9D",
+    "orderId": "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc",
+    "visitId": null,
+    "paymentId": "a4d2b5c3-efe1-434f-9c80-411f769202e2",
+    "orderIds": [
+      "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc"
+    ],
+    "subtotalSen": 2400,
+    "discountSen": 0,
+    "taxSen": 144,
+    "deliveryFeeSen": 0,
+    "totalSen": 2544,
+    "issuedAt": "2026-11-30T06:36:01.201Z"
   }
 ]

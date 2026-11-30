@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './orderAlert.css';
 import { useEffect, useRef, useState } from 'react';
 import type { Order, Restaurant, OrderStatus } from '@/shared/types';
+import { getSession } from '@/shared/auth/getSession';
 import { listMyRestaurants } from '@/member-1/module-1-onboarding/functions/listMyRestaurants';
 import { listRestaurantOrders } from '../functions/listRestaurantOrders';
 import { updateOrderStatus } from '../functions/updateOrderStatus';
@@ -23,10 +24,12 @@ export default function KitchenQueue() {
   const audio = useRef<AudioContext | null>(null);
   const initialized = useRef(false);
   useEffect(() => {
-    void listMyRestaurants().then(r => {
+    void Promise.all([listMyRestaurants(), getSession()]).then(([r, session]) => {
       if (!r.ok) { setMessage(r.error.message); return; }
       setRestaurants(r.data);
-      if (r.data[0]) setRestaurantId(r.data[0].id);
+      // Match the restaurant selected for the owner dashboard.
+      const selected = session.ok ? session.data.selectedRestaurantId : null;
+      if (selected && r.data.some(restaurant => restaurant.id === selected)) setRestaurantId(selected);
     });
   }, []);
   useEffect(() => { knownIds.current.clear(); initialized.current = false; setOrders([]); setAlertIds([]); }, [restaurantId]);
@@ -79,7 +82,7 @@ export default function KitchenQueue() {
   };
   return <section className="stack"><p className="eyebrow">Module 4 · Restaurant Owner</p><h1>Kitchen Order Queue</h1>
     <p className="muted">Orders: Pending → Preparing → Ready. Pickup and delivery can then be completed.</p>
-    <div className="panel stack"><label>My restaurant<select className="field" value={restaurantId} onChange={e => setRestaurantId(e.target.value)}>
+    <div className="panel stack">{!restaurantId && <Link href="/owner#restaurants">Select a restaurant first</Link>}<label>My restaurant<select className="field" value={restaurantId} disabled>
       {restaurants.length === 0 && <option value="">Sign in as restaurant owner</option>}
       {restaurants.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <button className="button button-secondary" onClick={() => void toggleSound()}>{sound ? 'Disable' : 'Enable'} sound notification</button>

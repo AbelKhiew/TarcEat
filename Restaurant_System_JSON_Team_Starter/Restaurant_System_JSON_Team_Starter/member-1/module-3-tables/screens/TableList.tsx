@@ -4,6 +4,8 @@ import Field from '@/member-1/screens/Field';
 import Link from 'next/link';
 import IndividualTableForm from './IndividualTableForm';
 import BatchTableForm from './BatchTableForm';
+import TableOccupancyGrid, { type TableOccupancy } from './TableOccupancyGrid';
+import { listRestaurantOrders } from '@/member-2/module-4-orders/functions/listRestaurantOrders';
 import TableQrCard from './TableQrCard';
 import { getSession } from '@/shared/auth/getSession';
 import { listMyRestaurants } from '@/member-1/module-1-onboarding/functions/listMyRestaurants';
@@ -24,8 +26,18 @@ export default async function TableList() {
   const rows = await Promise.all(response.data.map(async table => ({
     table, visit: await getCurrentTableVisit(table.id), url: await getTableQrUrl(table.id),
   })));
+  const orders = await listRestaurantOrders(restaurant.id);
+  const occupancy: TableOccupancy[] = rows.map(({ table, visit }) => {
+    const active = visit.ok ? visit.data : null;
+    const remaining = orders.ok && active ? orders.data.filter(order => order.visitId === active.id && order.status !== 'cancelled') : [];
+    const ready = remaining.length > 0 && remaining.every(order => order.status === 'ready' && order.cancellationStatus !== 'requested');
+    return { id: table.id, number: table.tableNumber, visitId: active?.id ?? null,
+      status: !visit.ok || (active && !orders.ok) ? 'Status unavailable' : !active ? 'Available' : ready ? 'Ready for payment' : 'Orders in progress' };
+  });
   const editable = restaurant.status !== 'archived';
   return <div className="stack"><h1>Tables at {restaurant.name}</h1>
+    <TableOccupancyGrid tables={occupancy} />
+    {rows.length > 0 && <Link href="/owner/tables/print">Print table QR codes</Link>}
     {editable && <div className="grid"><IndividualTableForm restaurantId={restaurant.id} /><BatchTableForm restaurantId={restaurant.id} /></div>}
     {rows.length === 0 && <p>No tables yet.</p>}
     <div className="grid">{rows.map(({ table, visit, url }) => <article className="panel stack" key={table.id}>

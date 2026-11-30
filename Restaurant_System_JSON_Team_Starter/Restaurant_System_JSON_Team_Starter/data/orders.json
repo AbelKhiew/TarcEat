@@ -76,5 +76,31 @@
     "createdAt": "2026-11-17T04:00:00.000Z",
     "completedAt": "2026-11-17T04:00:00.000Z",
     "archivedAt": null
+  },
+  {
+    "id": "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc",
+    "restaurantId": "restaurant-001",
+    "customerId": null,
+    "visitId": null,
+    "checkoutRequestId": "c304d17f-9873-4913-9ed5-e208b7100ea5",
+    "mode": "pickup",
+    "contactName": "tester1",
+    "contactPhone": "0123456789",
+    "deliveryAddress": null,
+    "pickupTime": "14:30",
+    "subtotalSen": 2400,
+    "discountSen": 0,
+    "taxSen": 144,
+    "deliveryFeeSen": 0,
+    "totalSen": 2544,
+    "voucherId": null,
+    "status": "completed",
+    "paymentStatus": "paid",
+    "paymentMethod": "online_banking",
+    "cancellationStatus": "none",
+    "cancellationReason": null,
+    "createdAt": "2026-11-30T06:34:12.586Z",
+    "completedAt": "2026-11-30T06:36:01.191Z",
+    "archivedAt": "2026-11-30T06:36:03.336Z"
   }
 ]

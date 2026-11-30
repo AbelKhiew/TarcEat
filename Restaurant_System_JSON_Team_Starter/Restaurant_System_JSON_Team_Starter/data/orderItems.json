@@ -38,5 +38,25 @@
     "unitPriceSen": 1200,
     "lineTotalSen": 1200,
     "note": ""
+  },
+  {
+    "id": "002f34b4-f385-49d0-97b4-bbbc8c195345",
+    "orderId": "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc",
+    "itemId": "item-001",
+    "itemName": "Chicken Rice",
+    "quantity": 1,
+    "unitPriceSen": 1800,
+    "lineTotalSen": 1800,
+    "note": ""
+  },
+  {
+    "id": "88bfaf03-c22f-49ad-b6bf-2161b9314019",
+    "orderId": "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc",
+    "itemId": "item-002",
+    "itemName": "Iced Lemon Tea",
+    "quantity": 1,
+    "unitPriceSen": 600,
+    "lineTotalSen": 600,
+    "note": ""
   }
 ]

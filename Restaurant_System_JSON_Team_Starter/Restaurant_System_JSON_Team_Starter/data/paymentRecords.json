@@ -20,5 +20,16 @@
     "amountSen": 1272,
     "paidAt": "2026-11-17T04:00:00.000Z",
     "refundedAt": null
+  },
+  {
+    "id": "a4d2b5c3-efe1-434f-9c80-411f769202e2",
+    "orderId": "f5b816b6-337f-46e6-97b7-bebc7a8dd7bc",
+    "visitId": null,
+    "method": "online_banking",
+    "status": "paid",
+    "isSimulated": true,
+    "amountSen": 2544,
+    "paidAt": "2026-11-30T06:34:12.602Z",
+    "refundedAt": null
   }
 ]
