@@ -11,10 +11,9 @@ export async function claimPlatformVoucher(voucherId: T.ID): Promise<T.ServiceRe
     const customerId = await requireRole('customer');
     // Share the order completion queue so local points mutations cannot race.
     return serializeMemberTwo(async () => {
-      const [voucher, claims, ledger, accounts] = await Promise.all([
+      const [voucher, claims, [account]] = await Promise.all([
         store.get('vouchers', voucherId),
         store.list('customerVouchers', { customerId, voucherId }),
-        store.list('loyaltyTransactions', { customerId }),
         store.list('loyaltyAccounts', { customerId }),
       ]);
       if (!voucher || voucher.restaurantId !== null || !voucher.claimEnabled || !voucher.isUsable ||
@@ -24,7 +23,8 @@ export async function claimPlatformVoucher(voucherId: T.ID): Promise<T.ServiceRe
       if (claims.some(claim => claim.status === 'usable' && claim.usesCount < claim.useLimit)) {
         throw new RuleError('You already have a usable claim for this offer.');
       }
-      const balance = ledger.reduce((total, entry) => total + entry.pointsDelta, 0);
+      if (!account) throw new RuleError('Your loyalty account is unavailable.');
+      const balance = account.pointsBalance;
       if (balance < voucher.pointsCost) throw new RuleError('You do not have enough points.');
       const claimedAt = new Date().toISOString();
       const claim = await store.create('customerVouchers', {
@@ -37,11 +37,9 @@ export async function claimPlatformVoucher(voucherId: T.ID): Promise<T.ServiceRe
           id: transactionId, customerId, orderId: null, customerVoucherId: claim.id,
           type: 'voucher_claim', pointsDelta: -voucher.pointsCost, createdAt: claimedAt,
         });
-        if (accounts[0]) {
-          await store.update('loyaltyAccounts', accounts[0].id, { pointsBalance: balance - voucher.pointsCost });
-        }
+        await store.update('loyaltyAccounts', account.id, { pointsBalance: balance - voucher.pointsCost });
       } catch (error) {
-        // Compensate for a failed write in the local JSON prototype.
+        // Compensate for a failed write in the storage adapter.
         await store.remove('loyaltyTransactions', transactionId);
         await store.remove('customerVouchers', claim.id);
         throw error;

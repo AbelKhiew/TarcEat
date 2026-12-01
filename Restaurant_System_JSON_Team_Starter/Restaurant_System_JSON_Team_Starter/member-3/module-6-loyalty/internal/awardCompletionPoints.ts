@@ -33,11 +33,7 @@ export async function awardCompletionPoints(
     createdAt: new Date().toISOString(),
   };
   const account = db.loyaltyAccounts.find(entry => entry.customerId === customerId);
-  const previousBalance = db.loyaltyTransactions.reduce(
-    (balance, entry) => entry.customerId === customerId ? balance + entry.pointsDelta : balance,
-    0,
-  );
-  const pointsBalance = previousBalance + pointsDelta;
+  const pointsBalance = (account?.pointsBalance ?? 0) + pointsDelta;
   if (account) account.pointsBalance = pointsBalance;
   else db.loyaltyAccounts.push({ id: randomUUID(), customerId, pointsBalance });
   db.loyaltyTransactions.push(transaction);

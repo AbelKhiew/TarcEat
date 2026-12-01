@@ -105,7 +105,7 @@ export default function KitchenQueue() {
           Move to {order.status === 'pending' ? 'Preparing' : 'Ready'}</button>}
       {order.status === 'ready' && order.mode !== 'dine_in' && <button className="button" disabled={busy}
         onClick={() => void run(() => completeTakeawayOrder(order.id))}>Mark Completed</button>}
-      {order.status === 'ready' && order.mode === 'dine_in' && <Link href="/owner/invoices">Finish at table invoice</Link>}
+      {order.status === 'ready' && order.mode === 'dine_in' && order.visitId && <Link href={'/owner/invoices?visit=' + encodeURIComponent(order.visitId)}>Finish at table invoice</Link>}
       {['completed','cancelled'].includes(order.status) && <button className="button button-secondary" disabled={busy} onClick={() => void run(() => archiveOrder(order.id))}>Archive</button>}
     </article>)}</div>
     {!orders.length && <div className="panel"><p>No orders for this restaurant yet.</p></div>}

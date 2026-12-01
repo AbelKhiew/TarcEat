@@ -7,7 +7,8 @@ import { result, requireRole } from '@/shared/auth/permissions';
 export async function getMyPoints(): Promise<T.ServiceResult<number>> {
   return result(async () => {
     const customerId = await requireRole('customer');
-    const ledger = await store.list('loyaltyTransactions', { customerId });
-    return ledger.reduce((balance, entry) => balance + entry.pointsDelta, 0);
+    // Display the saved balance. Transactions are the points history.
+    const [account] = await store.list('loyaltyAccounts', { customerId });
+    return account?.pointsBalance ?? 0;
   });
 }

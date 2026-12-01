@@ -220,5 +220,5 @@ The UI looks at `ok`. If false, it shows the error instead of falsely showing su
 - These files are **local JSON demonstration code**, not a deployed commercial system.
 - An offline service test passed 34 checks, but a full Next.js npm install/build/browser walkthrough could not be completed in the authoring environment due to package download timeout.
 - JSON writes are independently atomic per file but **multi-file order/payment/loyalty transactions are NOT atomic**; use one Supabase PostgreSQL RPC transaction later.
-- UI mockup and workflow are simplified within the existing TABLE & CO theme. Confirm final Figma layout with teammates.
+- UI mockup and workflow are simplified within the existing TarcEAT theme. Confirm final Figma layout with teammates.
 - Real Supabase Realtime, Supabase Auth, RLS, vouchers and UAT need integration testing after the team migrates.

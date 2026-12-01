@@ -20,13 +20,16 @@ export async function registerCustomer(input: T.RegisterAccountInput): Promise<T
       const id = randomUUID();
       const profile: T.Profile = { ...details, id, email, role: 'customer', isActive: true, createdAt: new Date().toISOString() };
       const passwordHash = hashPassword(input.password);
-      const account = await store.create('loyaltyAccounts', { id, customerId: id, pointsBalance: 0 });
+      // Save the customer profile first so the loyalty account can reference it.
+      await store.create('profiles', { ...profile, passwordHash });
+
       try {
-        await store.create('profiles', { ...profile, passwordHash });
+        await store.create('loyaltyAccounts', {id, customerId: id, pointsBalance: 0 ,});
       } catch (error) {
-        await store.remove('loyaltyAccounts', account.id);
-        throw error;
+      await store.remove('profiles', id);
+      throw error;
       }
+
       return profile;
     });
   });
