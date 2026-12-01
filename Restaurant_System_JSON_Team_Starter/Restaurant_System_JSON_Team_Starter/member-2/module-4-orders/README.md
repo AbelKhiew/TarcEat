@@ -5,7 +5,7 @@ Owner: Lim Jinming (Member 2). Local JSON demonstration implementation.
 ## Files
 
 - `functions/`: 12 business functions, one function per file.
-- `screens/`: user interface components following the team TABLE & CO theme.
+- `screens/`: user interface components following the team TarcEAT theme.
 - `contract.ts`: agreed input/output interfaces.
 - `index.ts`: function exports.
 - `../internal/`: shared validation, price and completion helpers.

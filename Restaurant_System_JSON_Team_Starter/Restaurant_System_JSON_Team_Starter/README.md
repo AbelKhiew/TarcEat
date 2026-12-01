@@ -1,4 +1,4 @@
-# Table & Co — Modules 1 and 3
+# TarcEAT — Modules 1 and 3
 
 Open this folder in VS Code. With Node.js 22 or newer, run:
 

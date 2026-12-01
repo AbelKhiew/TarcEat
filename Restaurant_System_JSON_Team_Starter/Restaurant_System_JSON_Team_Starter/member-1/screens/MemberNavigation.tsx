@@ -1,3 +1,4 @@
+import NavigationSidebar from '@/shared/components/NavigationSidebar';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { getSession } from '@/shared/auth/getSession';
@@ -9,8 +10,8 @@ export default async function MemberNavigation() {
   await connection();
   const session = await getSession();
   const role = session.ok ? session.data.role : null;
-  return <header className="site-header">
-    <Link className="brand" href="/restaurants">TABLE &amp; CO</Link>
+  return <NavigationSidebar>
+    <Link className="brand" href="/restaurants">TarcEAT</Link>
     <nav className="member-nav" aria-label="Main menu">
       <Link href="/restaurants">Browse restaurants</Link>
       {/* Role-based navigation replaces the team module picker. */}
@@ -23,5 +24,5 @@ export default async function MemberNavigation() {
       {role === 'root_admin' && <><Link href="/admin">Admin dashboard</Link><Link href="/admin/applications">Review applications</Link><Link href="/admin/restaurants">Restaurant status</Link></>}
       {role ? <ActionForm label="Sign out" run={signOut} next="/login" /> : <Link href="/login">Sign in</Link>}
     </nav>
-  </header>;
+  </NavigationSidebar>;
 }

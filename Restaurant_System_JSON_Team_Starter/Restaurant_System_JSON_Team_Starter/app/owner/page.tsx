@@ -1,3 +1,4 @@
+import NavigationSidebar from '@/shared/components/NavigationSidebar';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -33,7 +34,7 @@ export default async function OwnerDashboard() {
   // Compose member screens here so the owner uses one dashboard.
   return (
     <>
-      <header className="site-header">
+      <NavigationSidebar>
         <Link className="brand" href="/restaurants">TABLE &amp; CO</Link>
         <nav aria-label="Dashboard sections" className="member-nav">
           {sections.map(({ id, title }) => (
@@ -41,7 +42,7 @@ export default async function OwnerDashboard() {
           ))}
         </nav>
         <ActionForm label="Sign out" run={signOut} next="/login" />
-      </header>
+      </NavigationSidebar>
       <main className="page">
         <section className="hero">
           <span className="eyebrow">Restaurant owner</span>
