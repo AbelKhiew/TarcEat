@@ -6,8 +6,43 @@
 .site-header { flex-wrap: wrap; }
 .table-qr { margin: 0; }
 
-.sidebar-navigation {
-  padding: 12px 24px 0;
+@media screen {
+  .site-header,
+  .tarceat-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  html:has(.tarceat-header) {
+    scroll-padding-top: 64px;
+  }
+}
+
+.tarceat-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+.tarceat-header > .sidebar-toggle {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  background: transparent;
+}
+
+.tarceat-header-title {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
 }
 
 .sidebar-toggle, .sidebar-close {
@@ -98,3 +133,57 @@
 @media (prefers-reduced-motion: reduce) {
   .navigation-sidebar[open] { animation: none; }
 }
+
+.account-heading { text-align: center; }
+
+.button-danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.restaurant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+
+.restaurant-details { overflow-wrap: anywhere; }
+.restaurant-details > :last-child { margin-bottom: 0; }
+
+.customer-menu-image {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+
+.cart-line-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.cart-line-controls > label { flex: 1 1 180px; }
+
+.quantity-stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.quantity-stepper .button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 2px 8px;
+}
+
+.table-bill-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.table-bill-link span { text-decoration: underline; }
+.table-bill-link:hover span { text-underline-offset: 3px; }

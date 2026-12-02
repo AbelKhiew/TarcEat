@@ -10,6 +10,15 @@ export async function previewMenuImage(file: File): Promise<ServiceResult<string
         !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       throw new RuleError('Choose a PNG, JPEG or WebP image up to 512 KB.');
     }
-    return 'data:' + file.type + ';base64,' + Buffer.from(await file.arrayBuffer()).toString('base64');
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const signatures = {
+      'image/png': bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+      'image/jpeg': bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255,
+      'image/webp': bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP',
+    };
+    if (!signatures[file.type as keyof typeof signatures]) {
+      throw new RuleError('The file contents do not match the selected image type.');
+    }
+    return 'data:' + file.type + ';base64,' + bytes.toString('base64');
   });
 }

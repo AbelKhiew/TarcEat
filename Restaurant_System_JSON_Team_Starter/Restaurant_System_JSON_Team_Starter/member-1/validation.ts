@@ -1,4 +1,5 @@
 import 'server-only';
+import { validatePhone } from '@/shared/utils/validatePhone';
 import { RuleError } from '@/shared/auth/permissions';
 
 export function field(value: unknown, label: string, min: number, max: number) {
@@ -10,7 +11,7 @@ export function field(value: unknown, label: string, min: number, max: number) {
 
 export function phone(value: unknown) {
   const number = field(value, 'Phone', 8, 20);
-  if (!/^\+?[0-9][0-9 -]+$/.test(number) || number.replace(/\D/g, '').length < 8) {
+  if (!validatePhone(number) || number.replace(/\D/g, '').length < 8) {
     throw new RuleError('Enter a valid phone number.');
   }
   return number;

@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn } from '@/shared/auth/signIn';
 
-const dashboard = { root_admin: '/admin', owner: '/owner', customer: '/account' };
-
+const dashboard = { root_admin: '/admin', owner: '/owner', customer: '/restaurants' };
 export default function SignInForm() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -31,7 +30,7 @@ export default function SignInForm() {
       setBusy(false);
     }
   }}>
-    <label>Email<input className="field" name="email" type="email" autoComplete="username" required /></label>
+    <label>Email<input className="field" name="email" type="email" maxLength={254} autoComplete="username" required /></label>
     <label>Password<input className="field" name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
     <button className="button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
     {error && <p className="notice notice-error" role="alert">{error}</p>}

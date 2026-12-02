@@ -15,10 +15,12 @@ export async function registerOwner(input: T.RegisterAccountInput): Promise<T.Se
     if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
       throw new RuleError('Password must have 8 to 128 characters.');
     }
+    const fullName = field(input.fullName, 'Full name', 2, 100);
+    const contactPhone = phone(input.phone);
     if ((await store.list('profiles', { email, role: 'owner' })).length) throw new RuleError('An owner account already uses that email.');
     const profile: T.Profile = {
-      id: randomUUID(), fullName: field(input.fullName, 'Full name', 2, 100), email,
-      phone: phone(input.phone), address: null, role: 'owner', isActive: true,
+      id: randomUUID(), fullName, email,
+      phone: contactPhone, address: null, role: 'owner', isActive: true,
       createdAt: new Date().toISOString(),
     };
     await store.create('profiles', { ...profile, passwordHash: hashPassword(password) });

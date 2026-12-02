@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import NavigationSidebar from '@/shared/components/NavigationSidebar';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -35,10 +36,14 @@ export default async function OwnerDashboard() {
   return (
     <>
       <NavigationSidebar>
-        <Link className="brand" href="/restaurants">TABLE &amp; CO</Link>
+        <Link className="brand" href="/restaurants">TarcEAT</Link>
         <nav aria-label="Dashboard sections" className="member-nav">
           {sections.map(({ id, title }) => (
-            <a key={id} href={`#${id}`}>{title}</a>
+            id === 'orders' ? <Fragment key={id}>
+              <a href="#orders">{title}</a>
+              <a href="#pickup-orders">Pickup orders</a>
+              <a href="#delivery-orders">Delivery orders</a>
+            </Fragment> : <a key={id} href={`#${id}`}>{title}</a>
           ))}
         </nav>
         <ActionForm label="Sign out" run={signOut} next="/login" />

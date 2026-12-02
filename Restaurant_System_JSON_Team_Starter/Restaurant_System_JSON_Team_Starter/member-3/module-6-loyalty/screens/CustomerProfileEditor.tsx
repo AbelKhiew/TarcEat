@@ -1,5 +1,6 @@
 'use client';
 
+import { phonePattern } from '@/shared/utils/validatePhone';
 import { useState } from 'react';
 import type { Profile, ServiceResult } from '@/shared/types';
 
@@ -18,14 +19,14 @@ export default function CustomerProfileEditor({ profile, save, deactivate }: {
     setMessage(response.ok ? 'Profile saved.' : response.error.message);
     setBusy(false);
   }}>
-    <p>{details.email}</p>
+    <label>Email <input className="field" type="email" value={details.email} readOnly /></label>
     <label>Full name <input className="field" name="name" defaultValue={details.fullName} required maxLength={120} /></label>
-    <label>Phone <input className="field" name="phone" type="tel" defaultValue={details.phone} required maxLength={20} /></label>
+    <label>Phone <input className="field" name="phone" type="tel" pattern={phonePattern} defaultValue={details.phone} required maxLength={20} /></label>
     <label>Address <textarea className="field" name="address" defaultValue={details.address ?? ''} maxLength={500} /></label>
     {message && <p className="notice" role="status">{message}</p>}
-    <div>
-      <button className="button" disabled={busy}>Save profile</button>{' '}
-      <button type="button" className="button-secondary" disabled={busy} onClick={async () => {
+    <div className="member-nav">
+      <button className="button" disabled={busy}>Save profile</button>
+      <button type="button" className="button button-danger" disabled={busy} onClick={async () => {
         if (!window.confirm('Deactivate your customer account?')) return;
         setBusy(true);
         setMessage(await deactivate());

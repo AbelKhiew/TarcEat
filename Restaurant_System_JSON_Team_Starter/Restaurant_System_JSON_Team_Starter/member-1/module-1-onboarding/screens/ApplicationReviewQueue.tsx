@@ -16,7 +16,7 @@ export default async function ApplicationReviewQueue() {
       <ActionForm label="Reject application" run={async data => {
         'use server';
         return rejectRestaurantApplication(application.id, String(data.get('reason')));
-      }}><Field name="reason" label="Rejection reason" /></ActionForm>
+      }}><Field name="reason" label="Rejection reason" maxLength={500} /></ActionForm>
     </article>)}
   </div>;
 }

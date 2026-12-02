@@ -1,14 +1,32 @@
-"use client";
 import { useState } from 'react';
-import type { Cart, CartLine } from '@/shared/types';
-import { updateCartItem } from '../functions/updateCartItem';
-import { removeCartItem } from '../functions/removeCartItem';
-export default function CartLineEditor({cart,line,onChange}: {cart:Cart;line:CartLine;onChange:(cart:Cart)=>void}) {
- const [quantity,setQuantity]=useState(line.quantity);const [note,setNote]=useState(line.note);const [message,setMessage]=useState('');
- const save=async()=>{const r=await updateCartItem(cart.id,line.id,{quantity,note});if(r.ok){onChange(r.data);setMessage('Saved');}else setMessage(r.error.message);};
- const remove=async()=>{const r=await removeCartItem(cart.id,line.id);if(r.ok)onChange(r.data);else setMessage(r.error.message);};
- return <div className="panel stack"><label>Quantity<input className="field" type="number" min={1} max={99} value={quantity} onChange={e=>setQuantity(Number(e.target.value))}/></label>
- <label>Special request<input className="field" maxLength={250} value={note} onChange={e=>setNote(e.target.value)}/></label>
- <div><button className="button" onClick={()=>void save()}>Update</button>{' '}
- <button className="button button-secondary" onClick={()=>void remove()}>Remove</button></div>{message&&<p role="status">{message}</p>}</div>;
+import type { UpdateCartLineInput } from '@/shared/types';
+
+export default function CartLineEditor({ itemName, line, update, remove, disabled }: {
+  itemName: string;
+  line: UpdateCartLineInput;
+  update: (line: UpdateCartLineInput) => void;
+  remove: () => void;
+  disabled: boolean;
+}) {
+  const [typedRemark, setTypedRemark] = useState(line.note);
+  const remark = typedRemark.trim() === line.note.trim() ? typedRemark : line.note;
+
+  return <div className="cart-line-controls">
+    <div>
+      <span>Quantity</span>
+      <div className="quantity-stepper" role="group" aria-label={`Quantity for ${itemName}`}>
+        <button type="button" className="button button-secondary" aria-label={`Decrease quantity for ${itemName}`}
+          disabled={line.quantity <= 1} onClick={() => update({ ...line, note: remark, quantity: line.quantity - 1 })}>−</button>
+        <output aria-live="polite">{line.quantity}</output>
+        <button type="button" className="button button-secondary" aria-label={`Increase quantity for ${itemName}`}
+          disabled={line.quantity >= 99} onClick={() => update({ ...line, note: remark, quantity: line.quantity + 1 })}>+</button>
+      </div>
+    </div>
+    <label>Remark <input className="field" value={remark} maxLength={250}
+      onChange={event => {
+        setTypedRemark(event.target.value);
+        update({ ...line, note: event.target.value });
+      }} /></label>
+    <button type="button" className="button button-secondary" disabled={disabled} onClick={remove}>Remove</button>
+  </div>;
 }

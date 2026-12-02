@@ -11,6 +11,12 @@ import { completeTakeawayOrder } from '../functions/completeTakeawayOrder';
 import { decideCancellation } from '../functions/decideCancellation';
 import { archiveOrder } from '../functions/archiveOrder';
 
+const orderSections = [
+  { id: 'dine-in-orders', title: 'Dine-in orders', mode: 'dine_in' },
+  { id: 'pickup-orders', title: 'Pickup orders', mode: 'pickup' },
+  { id: 'delivery-orders', title: 'Delivery orders', mode: 'delivery' },
+] as const;
+
 const money = (sen: number) => `RM ${(sen/100).toFixed(2)}`;
 export default function KitchenQueue() {
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -86,29 +92,38 @@ export default function KitchenQueue() {
       {restaurants.length === 0 && <option value="">Sign in as restaurant owner</option>}
       {restaurants.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <button className="button button-secondary" onClick={() => void toggleSound()}>{sound ? 'Disable' : 'Enable'} sound notification</button>
-      <p className="muted">Current JSON demonstration checks every 4 seconds. Supabase Realtime will replace this after team integration.</p>
+      <p className="muted">Orders refresh every 4 seconds.</p>
     </div>
     {alertIds.length > 0 && <div className="notice tarceat-alert" role="alert"><strong>🔔 New Pending order received! ({alertIds.length})</strong></div>}
     {message && <p className="notice" role="status">{message}</p>}
-    <div className="grid">{orders.map(order => <article className="panel stack" key={order.id}>
-      <span className="badge">{order.status.toUpperCase()}</span>
-      <b>Order {order.id.slice(0,8)}</b>
-      <p>{order.mode.replace('_','-')} · {order.contactName} · {money(order.totalSen)}</p>
-      <p className="muted">Payment: {order.paymentStatus} · Cancellation: {order.cancellationStatus}</p>
-      {order.cancellationStatus === 'requested' && <div className="stack notice notice-warning">
-        <strong>Cancellation requested</strong><p>{order.cancellationReason}</p>
-        <div style={{display:'flex',gap:8}}><button className="button" disabled={busy} onClick={() => void run(() => decideCancellation(order.id,true))}>Approve</button>
-          <button className="button button-secondary" disabled={busy} onClick={() => void run(() => decideCancellation(order.id,false))}>Reject</button></div>
-      </div>}
-      {(['pending','preparing'] as OrderStatus[]).includes(order.status) && <button className="button" disabled={busy || order.cancellationStatus === 'requested'}
-        onClick={() => void run(() => updateOrderStatus(order.id, order.status === 'pending' ? 'preparing' : 'ready'))}>
-          Move to {order.status === 'pending' ? 'Preparing' : 'Ready'}</button>}
-      {order.status === 'ready' && order.mode !== 'dine_in' && <button className="button" disabled={busy}
-        onClick={() => void run(() => completeTakeawayOrder(order.id))}>Mark Completed</button>}
-      {order.status === 'ready' && order.mode === 'dine_in' && order.visitId && <Link href={'/owner/invoices?visit=' + encodeURIComponent(order.visitId)}>Finish at table invoice</Link>}
-      {['completed','cancelled'].includes(order.status) && <button className="button button-secondary" disabled={busy} onClick={() => void run(() => archiveOrder(order.id))}>Archive</button>}
-    </article>)}</div>
-    {!orders.length && <div className="panel"><p>No orders for this restaurant yet.</p></div>}
+    {orderSections.map(section => {
+      const matching = orders.filter(order => order.mode === section.mode);
+      return <section key={section.id} id={section.id} className="stack" aria-labelledby={section.id + '-heading'}>
+        <h2 id={section.id + '-heading'}>{section.title}</h2>
+        {matching.length === 0 ? <p className="muted">No {section.title.toLowerCase()} for this restaurant yet.</p>
+          : <div className="grid">{matching.map(order => <article className="panel stack" key={order.id}>
+              <span className="badge">{order.status.toUpperCase()}</span>
+              <b>Order {order.id.slice(0,8)}</b>
+              <p>{order.contactName} · {money(order.totalSen)}</p>
+              {order.mode !== 'dine_in' && order.contactPhone && <p>Phone: {order.contactPhone}</p>}
+              {order.mode === 'pickup' && order.pickupTime && <p>Requested pickup: {order.pickupTime.slice(0, 5)}</p>}
+              {order.mode === 'delivery' && order.deliveryAddress && <p>Delivery address: {order.deliveryAddress}</p>}
+              <p className="muted">Payment: {order.paymentStatus} · Cancellation: {order.cancellationStatus}</p>
+              {order.cancellationStatus === 'requested' && <div className="stack notice notice-warning">
+                <strong>Cancellation requested</strong><p>{order.cancellationReason}</p>
+                <div style={{display:'flex',gap:8}}><button className="button" disabled={busy} onClick={() => void run(() => decideCancellation(order.id,true))}>Approve</button>
+                  <button className="button button-secondary" disabled={busy} onClick={() => void run(() => decideCancellation(order.id,false))}>Reject</button></div>
+              </div>}
+              {(['pending','preparing'] as OrderStatus[]).includes(order.status) && <button className="button" disabled={busy || order.cancellationStatus === 'requested'}
+                onClick={() => void run(() => updateOrderStatus(order.id, order.status === 'pending' ? 'preparing' : 'ready'))}>
+                  Move to {order.status === 'pending' ? 'Preparing' : 'Ready'}</button>}
+              {order.status === 'ready' && order.mode !== 'dine_in' && <button className="button" disabled={busy}
+                onClick={() => void run(() => completeTakeawayOrder(order.id))}>Mark Completed</button>}
+              {order.status === 'ready' && order.mode === 'dine_in' && order.visitId && <Link href={'/owner/invoices?visit=' + encodeURIComponent(order.visitId)}>Finish at table invoice</Link>}
+              {['completed','cancelled'].includes(order.status) && <button className="button button-secondary" disabled={busy} onClick={() => void run(() => archiveOrder(order.id))}>Archive</button>}
+          </article>)}</div>}
+      </section>;
+    })}
     <div style={{display:'flex',gap:16,flexWrap:'wrap'}}><Link href="/owner/invoices">Table invoices</Link><Link href="/owner/cancellations">Cancellation requests</Link><Link href="/owner/receipts">Receipts</Link></div>
   </section>;
 }

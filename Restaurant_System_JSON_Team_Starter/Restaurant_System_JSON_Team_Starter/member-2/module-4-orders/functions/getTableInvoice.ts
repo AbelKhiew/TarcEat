@@ -2,19 +2,20 @@
 import { store } from '@/shared/storage';
 import { ownedRestaurant, result, RuleError } from '@/shared/auth/permissions';
 import { readSession } from '@/shared/auth/devSession';
+import { requireText } from '@/member-2/internal/rules';
 import type * as T from '@/shared/types';
 export async function getTableInvoice(tableToken: string, visitId?: string): Promise<T.ServiceResult<T.TableInvoice>> {
   return result(async () => {
     const visit = await (async () => {
       // Kitchen links already know the visit. Verify ownership before loading its bill.
-      if (visitId) {
-        const selectedVisit = await store.get('visits', visitId);
+      if (visitId !== undefined) {
+        const selectedVisit = await store.get('visits', requireText(visitId, 'Visit ID', 200));
         if (!selectedVisit) throw new RuleError('Table visit not found.');
         await ownedRestaurant(selectedVisit.restaurantId);
         return selectedVisit;
       }
 
-      const [table] = await store.list('tables', { qrToken: tableToken });
+      const [table] = await store.list('tables', { qrToken: requireText(tableToken, 'Table QR token', 200) });
       if (!table) throw new RuleError('Table QR code not found.');
       const restaurant = await store.get('restaurants', table.restaurantId);
       const session = await readSession();

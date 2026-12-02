@@ -2,6 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { store } from '@/shared/storage';
 import { result, RuleError } from '@/shared/auth/permissions';
+import { validatePhone } from '@/shared/utils/validatePhone';
 import { readSession } from '@/shared/auth/devSession';
 import { getCartAccess, now, requireText } from '@/member-2/internal/rules';
 import { priceCart } from '@/member-2/internal/pricing';
@@ -20,13 +21,27 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
       return { order: earlier, guestTrackingToken: earlier.customerId ? null : earlier.checkoutRequestId };
     }
     const cart = await getCartAccess(input.cartId);
-    const name = requireText(input.contactName, 'Contact name', 100);
-    const phone = typeof input.contactPhone === 'string' && /^[+\d\s-]{8,20}$/.test(input.contactPhone.trim()) ? input.contactPhone.trim() : null;
-    if (cart.mode !== 'dine_in' && !phone) throw new RuleError('Enter a valid contact phone number.');
-    if (cart.mode === 'delivery' && (!input.deliveryAddress || input.deliveryAddress.trim().length < 5 || input.deliveryAddress.length > 300))
-      throw new RuleError('Enter a delivery address (5-300 characters).');
-    if (cart.mode === 'pickup' && (!input.pickupTime || !/^\d{2}:\d{2}$/.test(input.pickupTime)))
-      throw new RuleError('Select a pickup time.');
+    const name = requireText(input.contactName, 'Contact name', 120);
+    const phone = validatePhone(input.contactPhone) ? input.contactPhone.trim() : null;
+    if (!phone && (cart.mode !== 'dine_in' || (input.contactPhone != null && input.contactPhone !== ''))) {
+      throw new RuleError('Enter a valid contact phone number.');
+    }
+    const address = cart.mode === 'delivery' ? requireText(input.deliveryAddress, 'Delivery address', 300) : null;
+    if (address !== null && address.length < 5) throw new RuleError('Enter a delivery address (5-300 characters).');
+    let pickupTime: string | null = null;
+    if (cart.mode === 'pickup') {
+      const requested = input.pickupTime;
+      if (requested === 'ASAP' || requested === 'After 30 min') {
+        const minutes = requested === 'After 30 min' ? 30 : 0;
+        pickupTime = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        }).format(new Date(Date.now() + minutes * 60_000));
+      } else if (typeof requested === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(requested)) {
+        pickupTime = requested;
+      } else {
+        throw new RuleError('Select a pickup time.');
+      }
+    }
     if (cart.mode === 'dine_in' && input.paymentMethod !== 'counter') throw new RuleError('Dine-in payment is made at the counter.');
     if (cart.mode !== 'dine_in' && !['online_banking','e_wallet','card'].includes(input.paymentMethod))
       throw new RuleError('Choose a simulated payment method.');
@@ -55,8 +70,8 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
       id: randomUUID(), restaurantId: cart.restaurantId,
       customerId: session.role === 'customer' ? session.profileId : null, visitId,
       checkoutRequestId: input.checkoutRequestId, mode: cart.mode, contactName: name, contactPhone: phone,
-      deliveryAddress: cart.mode === 'delivery' ? input.deliveryAddress?.trim() ?? null : null,
-      pickupTime: cart.mode === 'pickup' ? input.pickupTime : null,
+      deliveryAddress: address,
+      pickupTime,
       ...{ subtotalSen: priced.totals.subtotalSen, discountSen: priced.totals.discountSen,
         taxSen: priced.totals.taxSen, deliveryFeeSen: priced.totals.deliveryFeeSen, totalSen: priced.totals.totalSen },
       voucherId: priced.voucherId, status: 'pending',

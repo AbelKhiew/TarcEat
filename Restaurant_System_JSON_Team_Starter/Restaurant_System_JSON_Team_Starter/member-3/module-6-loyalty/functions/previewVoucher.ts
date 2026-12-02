@@ -8,12 +8,14 @@ export async function previewVoucher(input: T.VoucherPreviewInput): Promise<T.Se
   return result(async () => {
     const customerId = await requireRole('customer');
     if (!input || !Number.isSafeInteger(input.subtotalSen) || input.subtotalSen < 0 ||
-        typeof input.restaurantId !== 'string' ||
-        (input.voucherCode !== null && typeof input.voucherCode !== 'string') ||
-        (input.customerVoucherId !== null && typeof input.customerVoucherId !== 'string')) {
+        typeof input.restaurantId !== 'string' || !input.restaurantId.trim() || input.restaurantId.length > 200 ||
+        (input.voucherCode !== null && (typeof input.voucherCode !== 'string' || input.voucherCode.length > 60)) ||
+        (input.customerVoucherId !== null && (typeof input.customerVoucherId !== 'string' ||
+          !input.customerVoucherId.trim() || input.customerVoucherId.length > 200))) {
       throw new RuleError('Enter a valid voucher and subtotal.');
     }
     const code = input.voucherCode?.trim().toUpperCase();
+    if (code && !/^[A-Z0-9_-]{2,30}$/.test(code)) throw new RuleError('Enter a valid voucher code.');
     if (Boolean(code) === Boolean(input.customerVoucherId)) throw new RuleError('Choose one voucher.');
     const claim = input.customerVoucherId ? await store.get('customerVouchers', input.customerVoucherId) : null;
     if (input.customerVoucherId && (!claim || claim.customerId !== customerId || claim.status !== 'usable')) {

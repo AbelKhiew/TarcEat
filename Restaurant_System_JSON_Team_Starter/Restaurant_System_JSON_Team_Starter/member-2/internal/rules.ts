@@ -21,8 +21,7 @@ export function validateNote(note: unknown) {
   return note.trim();
 }
 export async function getCartAccess(cartId: string): Promise<T.Cart> {
-  if (typeof cartId !== 'string' || !cartId.trim()) throw new RuleError('Choose a cart first.');
-  const cart = await store.get('carts', cartId);
+  const cart = await store.get('carts', requireText(cartId, 'Cart ID', 200));
   if (!cart) throw new RuleError('Cart was not found. Please start a new cart.');
   const session = await readSession();
   if (session.role === 'owner' || session.role === 'root_admin') throw new RuleError('Use a customer account or guest checkout.');
@@ -30,12 +29,13 @@ export async function getCartAccess(cartId: string): Promise<T.Cart> {
   return cart;
 }
 export async function eligibleRestaurant(restaurantId: string) {
-  const restaurant = await store.get('restaurants', restaurantId);
+  const restaurant = await store.get('restaurants', requireText(restaurantId, 'Restaurant ID', 200));
   if (!restaurant || restaurant.status !== 'active' || !restaurant.isOpen)
     throw new RuleError('This restaurant is currently not taking new orders.');
   return restaurant;
 }
-export async function getOrderAccess(order: T.Order, guestToken: string | null) {
+export async function getOrderAccess(order: T.Order, guestToken: string | null | undefined) {
+  const token = guestToken == null ? null : requireText(guestToken, 'Guest tracking token', 200);
   const session = await readSession();
   if (session.role === 'owner' && session.profileId) {
     const restaurant = await store.get('restaurants', order.restaurantId);
@@ -44,7 +44,7 @@ export async function getOrderAccess(order: T.Order, guestToken: string | null) 
   if (session.role === 'customer' && session.profileId === order.customerId) return 'customer';
   // A guest's checkout request ID is generated with crypto.randomUUID() by the browser.
   // It acts as the local prototype tracking secret. Never reveal it in public order lists.
-  if (order.customerId === null && guestToken && guestToken === order.checkoutRequestId) return 'guest';
+  if (order.customerId === null && token && token === order.checkoutRequestId) return 'guest';
   throw new RuleError('You cannot access this order.');
 }
 export async function requireOwnerOfOrder(order: T.Order) {
@@ -53,8 +53,8 @@ export async function requireOwnerOfOrder(order: T.Order) {
   if (session.role !== 'owner' || !session.profileId || restaurant?.ownerId !== session.profileId)
     throw new RuleError('You can only manage orders for your own restaurants.');
 }
-export async function getOrderOrError(id: string) {
-  const order = await store.get('orders', id);
+export async function getOrderOrError(id: unknown) {
+  const order = await store.get('orders', requireText(id, 'Order ID', 200));
   if (!order) throw new RuleError('Order was not found.');
   return order;
 }

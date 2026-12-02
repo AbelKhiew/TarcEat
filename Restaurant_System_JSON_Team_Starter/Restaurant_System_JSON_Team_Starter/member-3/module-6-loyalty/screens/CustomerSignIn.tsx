@@ -16,11 +16,11 @@ export default function CustomerSignIn() {
       setBusy(true);
       setError('');
       const response = await signIn({ accountType: 'customer', email: String(data.get('email')), password: String(data.get('password')) });
-      if (response.ok) { router.push('/account'); router.refresh(); }
+      if (response.ok) { router.push('/restaurants'); router.refresh(); }
       else setError(response.error.message);
       setBusy(false);
     }}>
-      <label>Email <input className="field" name="email" type="email" autoComplete="email" required /></label>
+      <label>Email <input className="field" name="email" type="email" maxLength={254} autoComplete="email" required /></label>
       <label>Password <input className="field" name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
       <button className="button" disabled={busy}>Sign in</button>
     </form>

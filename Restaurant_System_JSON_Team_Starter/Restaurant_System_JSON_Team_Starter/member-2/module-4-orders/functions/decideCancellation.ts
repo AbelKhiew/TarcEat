@@ -6,6 +6,7 @@ import { serializeMemberTwo } from '@/member-2/internal/serialize';
 import type * as T from '@/shared/types';
 export async function decideCancellation(orderId: T.ID, approved: boolean): Promise<T.ServiceResult<T.Order>> {
   return result(() => serializeMemberTwo(async () => {
+    if (typeof approved !== 'boolean') throw new RuleError('Choose whether to approve or reject the cancellation.');
     const order = await getOrderOrError(orderId);
     await requireOwnerOfOrder(order);
     if (order.status !== 'pending' || order.cancellationStatus !== 'requested')

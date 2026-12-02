@@ -7,6 +7,15 @@ import { eligibleRestaurant, requireQuantity, validateNote } from './rules';
 
 /** Read prices from the current menu, not from the browser. */
 export async function priceCart(cart: T.Cart, input?: T.CheckoutInput) {
+  if (input?.voucherCode != null && (typeof input.voucherCode !== 'string' || input.voucherCode.length > 60)) {
+    throw new RuleError('Enter a valid voucher code.');
+  }
+  const code = input?.voucherCode?.trim().toUpperCase();
+  if (code && !/^[A-Z0-9_-]{2,30}$/.test(code)) throw new RuleError('Enter a valid voucher code.');
+  const claimId = input?.customerVoucherId;
+  if (claimId != null && (typeof claimId !== 'string' || !claimId.trim() || claimId.length > 200)) {
+    throw new RuleError('Choose a valid voucher claim.');
+  }
   const restaurant = await eligibleRestaurant(cart.restaurantId);
   if (!cart.lines.length) throw new RuleError('Your cart is empty.');
   let subtotalSen = 0;
@@ -24,19 +33,18 @@ export async function priceCart(cart: T.Cart, input?: T.CheckoutInput) {
   let discountSen = 0;
   let voucherId: string | null = null;
   let customerVoucherId: string | null = null;
-  if (input?.voucherCode?.trim() || input?.customerVoucherId) {
+  if (code || claimId) {
     const session = await readSession();
     if (session.role !== 'customer' || !session.profileId) throw new RuleError('Sign in as a customer before using a voucher.');
-    if (input.voucherCode?.trim() && input.customerVoucherId) throw new RuleError('Use only one voucher per order.');
+    if (code && claimId) throw new RuleError('Use only one voucher per order.');
     let voucher: T.Voucher | null = null;
-    if (input.customerVoucherId) {
-      const claim = await store.get('customerVouchers', input.customerVoucherId);
+    if (claimId) {
+      const claim = await store.get('customerVouchers', claimId);
       if (!claim || claim.customerId !== session.profileId || claim.status !== 'usable' || claim.usesCount >= claim.useLimit)
         throw new RuleError('This voucher claim is no longer available.');
       customerVoucherId = claim.id;
       voucher = await store.get('vouchers', claim.voucherId);
     } else {
-      const code = input.voucherCode!.trim().toUpperCase();
       voucher = (await store.list('vouchers')).find(v => v.code === code && v.restaurantId === cart.restaurantId) ?? null;
     }
     if (!voucher || voucher.archivedAt || !voucher.isUsable || Date.parse(voucher.expiresAt) <= Date.now() ||

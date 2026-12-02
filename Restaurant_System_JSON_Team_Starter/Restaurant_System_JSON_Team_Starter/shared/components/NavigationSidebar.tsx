@@ -6,13 +6,16 @@ export default function NavigationSidebar({ children }: { children: ReactNode })
   const sidebar = useRef<HTMLDialogElement>(null);
 
   return (
-    <div className="sidebar-navigation">
-      <button type="button" className="sidebar-toggle" aria-label="Open navigation" aria-haspopup="dialog"
-        onClick={() => sidebar.current?.showModal()}>
-        <span aria-hidden="true" />
-        <span aria-hidden="true" />
-        <span aria-hidden="true" />
-      </button>
+    <>
+      <header className="tarceat-header">
+        <button type="button" className="sidebar-toggle" aria-label="Open navigation" aria-haspopup="dialog"
+          onClick={() => sidebar.current?.showModal()}>
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </button>
+        <span className="tarceat-header-title">TarcEAT</span>
+      </header>
       <dialog ref={sidebar} className="navigation-sidebar" aria-label="Navigation"
         onClick={event => {
           const target = event.target;
@@ -26,6 +29,6 @@ export default function NavigationSidebar({ children }: { children: ReactNode })
           {children}
         </div>
       </dialog>
-    </div>
+    </>
   );
 }

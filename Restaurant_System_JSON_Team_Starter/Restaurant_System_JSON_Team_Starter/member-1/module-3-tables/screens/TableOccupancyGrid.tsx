@@ -1,5 +1,4 @@
-import ActionForm from '@/member-1/screens/ActionForm';
-import { finishTableVisit } from '@/member-2/module-4-orders/functions/finishTableVisit';
+import Link from 'next/link';
 
 export interface TableOccupancy {
   id: string;
@@ -8,13 +7,26 @@ export interface TableOccupancy {
   status: 'Available' | 'Orders in progress' | 'Ready for payment' | 'Status unavailable';
 }
 
+const statusClass = {
+  Available: '',
+  'Orders in progress': 'notice-error',
+  'Ready for payment': 'notice-warning',
+  'Status unavailable': 'panel',
+};
+
 export default function TableOccupancyGrid({ tables }: { tables: TableOccupancy[] }) {
   if (!tables.length) return null;
-  return <section className="stack"><h2>Table occupancy</h2><div className="grid">
-    {tables.map(table => <article key={table.id} className={`notice ${table.status === 'Ready for payment' ? 'notice-warning' : table.status === 'Orders in progress' ? 'notice-error' : table.status === 'Status unavailable' ? 'panel' : ''}`}>
-      <h3>Table {table.number}</h3><p>{table.status}</p>
-      {/* Order fulfilment owns payment, receipt creation and award of points. */}
-      {table.visitId && table.status === 'Ready for payment' && <ActionForm label="Finish / Paid" run={finishTableVisit.bind(null, table.visitId)} />}
-    </article>)}
-  </div></section>;
+  return <section className="stack">
+    <h2>Table occupancy</h2>
+    <div className="grid">
+      {tables.map(table => (
+        <Link key={table.id} className={`notice table-bill-link ${statusClass[table.status]}`}
+          href={'/owner/invoices?table=' + encodeURIComponent(table.id)}>
+          <h3>Table {table.number}</h3>
+          <p>{table.status}</p>
+          <span>{table.visitId ? 'View bill' : 'Check bill'}</span>
+        </Link>
+      ))}
+    </div>
+  </section>;
 }

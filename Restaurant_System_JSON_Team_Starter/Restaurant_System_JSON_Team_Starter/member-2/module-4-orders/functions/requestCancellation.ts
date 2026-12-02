@@ -6,7 +6,7 @@ import { serializeMemberTwo } from '@/member-2/internal/serialize';
 import type * as T from '@/shared/types';
 export async function requestCancellation(input: T.CancellationInput): Promise<T.ServiceResult<T.Order>> {
   return result(() => serializeMemberTwo(async () => {
-    const order = await getOrderOrError(input.orderId);
+    const order = await getOrderOrError(input?.orderId);
     const access = await getOrderAccess(order, input.guestTrackingToken);
     if (access === 'owner') throw new RuleError('The customer must request cancellation.');
     if (order.status !== 'pending' || order.cancellationStatus === 'requested')

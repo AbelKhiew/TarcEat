@@ -6,10 +6,14 @@ import { result, RuleError } from './permissions';
 
 export async function signIn(input: T.SignInInput): Promise<T.ServiceResult<T.SessionContext>> {
   return result(async () => {
-    if (typeof input?.email !== 'string' || typeof input.password !== 'string' || input.password.length > 128) {
+    const email = typeof input?.email === 'string' ? input.email.trim().toLowerCase() : '';
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        typeof input?.password !== 'string' || !input.password.length || input.password.length > 128) {
       throw new RuleError('Enter a valid email and password.');
     }
-    const email = input.email.trim().toLowerCase();
+    if (input.accountType !== undefined && !['owner', 'customer', 'root_admin'].includes(input.accountType)) {
+      throw new RuleError('Choose a valid account type.');
+    }
     const profiles = await store.list('profiles', {
       email,
       ...(input.accountType ? { role: input.accountType } : {}),

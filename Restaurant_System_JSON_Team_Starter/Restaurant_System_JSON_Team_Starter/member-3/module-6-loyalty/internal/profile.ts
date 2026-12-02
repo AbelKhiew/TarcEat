@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Profile, ProfileUpdateInput } from '@/shared/types';
+import { validatePhone } from '@/shared/utils/validatePhone';
 import { RuleError } from '@/shared/auth/permissions';
 
 const state = globalThis as typeof globalThis & { customerRegistrationQueue?: Promise<unknown> };
@@ -18,8 +19,9 @@ export function publicProfile(profile: Profile & { passwordHash?: string }): Pro
 export function validateDetails(input: ProfileUpdateInput): ProfileUpdateInput {
   const fullName = typeof input?.fullName === 'string' ? input.fullName.trim() : '';
   const phone = typeof input?.phone === 'string' ? input.phone.trim() : '';
-  if (!fullName || fullName.length > 120) throw new RuleError('Enter a full name up to 120 characters.');
-  if (!/^\+?[\d -]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) {
+  if (!fullName || fullName.length > 120) 
+    throw new RuleError('Enter a full name up to 120 characters.');
+  if (!validatePhone(phone)) {
     throw new RuleError('Enter a valid phone number.');
   }
   if (input.address !== null && (typeof input.address !== 'string' || input.address.length > 500)) {

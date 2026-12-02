@@ -25,9 +25,12 @@ export default async function CustomerProfileForm() {
   }
 
   return <section className="panel stack">
-    <h1>My account</h1>
-    <nav aria-label="Customer account"><Link href="/account/points">Points</Link>{' Â· '}
-      <Link href="/account/vouchers">Vouchers</Link>{' Â· '}<Link href="/account/orders">Orders</Link></nav>
+    <h1 className="account-heading">My Account</h1>
+    <nav aria-label="Customer account" className="member-nav">
+      <Link className="button" href="/account/points">Points</Link>
+      <Link className="button" href="/account/vouchers">Vouchers</Link>
+      <Link className="button" href="/account/orders">Orders</Link>
+    </nav>
     <CustomerProfileEditor profile={profile.data} save={save} deactivate={deactivate} />
   </section>;
 }

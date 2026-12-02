@@ -6,11 +6,11 @@ import { submitRestaurantApplication } from '../functions/submitRestaurantApplic
 export default function RestaurantApplicationForm() {
   return <section className="panel stack"><h2>New restaurant application</h2>
     <ActionForm label="Submit application" run={data => submitRestaurantApplication({
-      restaurantName: String(data.get('name')), address: String(data.get('address')),
-      contactPhone: String(data.get('phone')), bio: String(data.get('bio')),
+      restaurantName: String(data.get('name') ?? ''), address: String(data.get('address') ?? ''),
+      contactPhone: String(data.get('phone') ?? ''), bio: String(data.get('bio') ?? ''),
     })}>
-      <Field name="name" label="Restaurant name" /><Field name="address" label="Address" />
-      <Field name="phone" label="Contact phone" type="tel" /><Field name="bio" label="Description" required={false} />
+      <Field name="name" label="Restaurant name" minLength={2} maxLength={120} /><Field name="address" label="Address" minLength={5} maxLength={250} />
+      <Field name="phone" label="Contact phone" type="tel" minLength={8} maxLength={20} pattern="\+?(?:[0-9][ \-]*){8,}" /><Field name="bio" label="Description" maxLength={500} required={false} />
     </ActionForm>
   </section>;
 }
