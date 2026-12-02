@@ -7,6 +7,7 @@ import { getCartAccess, now, requireText } from '@/member-2/internal/rules';
 import { priceCart } from '@/member-2/internal/pricing';
 import { serializeMemberTwo } from '@/member-2/internal/serialize';
 import type * as T from '@/shared/types';
+
 export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResult<T.SubmitOrderOutput>> {
   return result(() => serializeMemberTwo(async () => {
     if (!input || typeof input.checkoutRequestId !== 'string' || !/^[\w-]{20,100}$/.test(input.checkoutRequestId))
@@ -38,9 +39,16 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
       const [open] = await store.list('visits', { tableId: table.id, status: 'open' });
       if (open) visitId = open.id;
       else {
-        const visit = await store.create('visits', { id: randomUUID(), restaurantId: cart.restaurantId,
-          tableId: table.id, status: 'open', openedAt: now(), closedAt: null });
-        visitId = visit.id;
+        try {
+          const visit = await store.create('visits', { id: randomUUID(), restaurantId: cart.restaurantId,
+            tableId: table.id, status: 'open', openedAt: now(), closedAt: null });
+          visitId = visit.id;
+        } catch (error) {
+          // Supabase can reject this insert if another checkout opened the same table first.
+          const [concurrentVisit] = await store.list('visits', { tableId: table.id, status: 'open' });
+          if (!concurrentVisit) throw error;
+          visitId = concurrentVisit.id;
+        }
       }
     }
     const order: T.Order = {

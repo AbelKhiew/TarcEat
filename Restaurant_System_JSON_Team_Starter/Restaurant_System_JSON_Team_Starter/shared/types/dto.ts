@@ -1,6 +1,6 @@
 import type * as M from './models';
 export interface RegisterAccountInput { fullName: string; email: string; phone: string; password: string; }
-export interface SignInInput { email: string; password: string; accountType: 'owner' | 'customer' | 'root_admin'; }
+export interface SignInInput { email: string; password: string; accountType?: 'owner' | 'customer' | 'root_admin'; }
 export type RestaurantApplicationInput = Pick<M.RestaurantApplication, 'restaurantName' | 'address' | 'contactPhone' | 'bio'>;
 export type RestaurantUpdateInput = Pick<M.Restaurant, 'name' | 'address' | 'phone' | 'bio' | 'isOpen' | 'taxRateBps' | 'deliveryFeeSen'>;
 export type CategoryInput = Pick<M.Category, 'name'>;
