@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { getSession } from '@/shared/auth/getSession';
 import type { Cart, Category, MenuItem, OrderMode, Restaurant, ServiceResult, UpdateCartLineInput } from '@/shared/types';
 import { listPublicRestaurants } from '@/member-1/module-1-onboarding/functions/listPublicRestaurants';
 import { listCategories } from '@/member-3/module-2-catalog/functions/listCategories';
@@ -63,6 +64,7 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
   const [menu, setMenu] = useState<{ restaurantId: string; categories: Category[]; items: MenuItem[] } | null>(null);
   const [cart, setCart] = useState<Cart | null>(null);
   const [drafts, setDrafts] = useState<Record<string, UpdateCartLineInput>>({});
+  const [isCustomer, setIsCustomer] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -80,6 +82,10 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
       if (active && response.ok) setRestaurants(response.data);
       else if (active && !response.ok) setMessage(response.error.message);
     }).catch(() => { if (active) setMessage('The restaurant list could not be loaded.'); });
+
+    void getSession().then(session => {
+      if (active) setIsCustomer(session.ok && session.data.role === 'customer');
+    }).catch(() => { if (active) setIsCustomer(false); });
 
     async function loadCart() {
       try {
@@ -179,6 +185,7 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
   }
 
   const currentMenu = menu?.restaurantId === restaurantId ? menu : null;
+  const needsSignIn = mode !== 'dine_in' && !isCustomer;
   const pending = busy || Object.keys(drafts).length > 0;
   const controlsDisabled = loading || pending;
   const subtotal = cart?.lines.reduce((sum, line) => {
@@ -190,7 +197,7 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
     <h1>TarcEAT menu</h1>
     <section className="panel stack">
       <h2>Order details</h2>
-      <label>Restaurant <select className="field" value={restaurantId} disabled={controlsDisabled || !!cart}
+      <label>Restaurant <select className="field" value={restaurantId} disabled={controlsDisabled || !!cart || !!tableToken}
         onChange={event => { setRestaurantId(event.target.value); setMenu(null); }}>
         <option value="">Select a restaurant</option>
         {restaurantId && !restaurants.some(restaurant => restaurant.id === restaurantId) &&
@@ -207,11 +214,8 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
         }}>
         <option value="pickup">Self-pickup</option>
         <option value="delivery">Delivery</option>
-        <option value="dine_in">Dine-in QR</option>
+        {tableToken && <option value="dine_in">Dine-in</option>}
       </select></label>
-      {mode === 'dine_in' && <label>Table QR token <input className="field" value={tableToken} maxLength={200}
-        disabled={controlsDisabled} onChange={event => setTableToken(event.target.value)}
-        placeholder="Scan your table QR or enter token" /></label>}
       {message && <p role="alert" className="notice notice-warning">{message}</p>}
     </section>
     {restaurantId && (currentMenu ? <CustomerMenu categories={currentMenu.categories} items={currentMenu.items}
@@ -237,11 +241,11 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
       <div className="member-nav">
         <button type="button" className="button button-secondary" disabled={pending || !cart.lines.length}
           onClick={() => void perform(async () => { rememberCart(cartData(await clearCart(cart.id))); })}>Clear cart</button>
-        <button type="button" className="button" disabled={pending || !cart.lines.length}
+        <button type="button" className="button" disabled={pending || !cart.lines.length || (mode !== 'dine_in' && isCustomer === null)}
           onClick={() => void perform(async () => {
             const saved = await ensureCart();
-            router.push('/checkout?cart=' + encodeURIComponent(saved.id));
-          })}>Continue to checkout</button>
+            router.push((needsSignIn ? '/login?checkoutCart=' : '/checkout?cart=') + encodeURIComponent(saved.id));
+          })}>{needsSignIn ? 'Sign in to continue' : 'Continue to checkout'}</button>
         {pending && <span role="status">Saving…</span>}
       </div>
     </section>}

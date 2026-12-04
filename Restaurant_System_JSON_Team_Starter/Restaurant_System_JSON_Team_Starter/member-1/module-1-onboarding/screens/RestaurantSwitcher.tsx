@@ -10,11 +10,16 @@ export default async function RestaurantSwitcher() {
   return <div className="stack"><h1>Your restaurants</h1>
     <Link href="/owner/applications">Submit or view restaurant applications</Link>
     {response.data.length === 0 && <p>Approved restaurants will appear here.</p>}
-    {response.data.map(restaurant => <article key={restaurant.id} className="panel stack">
-      <h2>{restaurant.name}</h2><p>{restaurant.status} · {restaurant.isOpen ? 'Open' : 'Closed'}</p>
-      {session.ok && session.data.selectedRestaurantId === restaurant.id
-        ? <div className="member-nav"><Link href="/owner/profile">Edit profile</Link><Link href="/owner/tables">Manage tables</Link></div>
-        : <ActionForm label="Select restaurant" run={selectRestaurant.bind(null, restaurant.id)} next="/owner/profile" />}
+    {response.data.map(restaurant => <article key={restaurant.id} className="panel restaurant-row owner-restaurant-row">
+      <div className="restaurant-details">
+        <h2>{restaurant.name}</h2>
+        <p>{restaurant.status} · {restaurant.isOpen ? 'Open' : 'Closed'}</p>
+      </div>
+      <div className="owner-restaurant-actions">
+        {session.ok && session.data.selectedRestaurantId === restaurant.id
+          ? <div className="stack"><Link href="/owner/profile">Edit profile</Link><Link href="/owner/tables">Manage tables</Link></div>
+          : <ActionForm label="Select restaurant" run={selectRestaurant.bind(null, restaurant.id)} next="/owner/profile" />}
+      </div>
     </article>)}
   </div>;
 }

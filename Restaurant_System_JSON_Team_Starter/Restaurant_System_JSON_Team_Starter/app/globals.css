@@ -187,3 +187,15 @@
 
 .table-bill-link span { text-decoration: underline; }
 .table-bill-link:hover span { text-underline-offset: 3px; }
+
+
+.owner-restaurant-actions {
+  max-width: min(40vw, 16rem);
+  text-align: right;
+}
+
+.owner-restaurant-actions .button { align-self: flex-end; }
+
+@media (max-width: 600px) {
+  .owner-restaurant-row { padding: 12px; gap: 12px; }
+}

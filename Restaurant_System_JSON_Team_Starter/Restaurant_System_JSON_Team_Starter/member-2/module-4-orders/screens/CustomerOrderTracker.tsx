@@ -63,6 +63,9 @@ export default function CustomerOrderTracker() {
   return <section className="stack">
     <h1>{placed ? 'Order placed!' : 'Track your order'}</h1>
     <p className="muted">Your order status updates automatically while this page is open.</p>
+    {token && (placed || order?.customerId === null) && <p className="notice notice-warning">
+      <strong>Keep this page open to track your guest order.</strong> If you close it, you’ll need this link to view your order again.
+    </p>}
     <div className="panel stack">
       {placed ? <p>Order ID: <code>{orderId}</code></p> : <>
         <label>Order ID <input className="field" maxLength={200} value={orderId} onChange={event => {

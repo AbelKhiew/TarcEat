@@ -4,10 +4,13 @@ import SignInForm from './SignInForm';
 
 export const dynamic = 'force-dynamic';
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ checkoutCart?: string }> }) {
+  const { checkoutCart } = await searchParams;
+  const cartId = typeof checkoutCart === 'string' && /^[a-zA-Z0-9_-]{1,200}$/.test(checkoutCart) ? checkoutCart : undefined;
   return <><MemberNavigation /><main className="page stack" style={{ maxWidth: 500 }}>
     <h1>Sign in</h1>
-    <SignInForm />
+    {cartId && <p className="notice">Sign in with a customer account to continue pickup or delivery checkout.</p>}
+    <SignInForm checkoutCart={cartId} />
     <Link href="/register/customer">Create a customer account</Link>
     <Link href="/register/owner">Create an owner account</Link>
     {process.env.NODE_ENV === 'development' && <aside className="notice">

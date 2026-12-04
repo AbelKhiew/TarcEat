@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { signIn } from '@/shared/auth/signIn';
 
 const dashboard = { root_admin: '/admin', owner: '/owner', customer: '/restaurants' };
-export default function SignInForm() {
+export default function SignInForm({ checkoutCart }: { checkoutCart?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -16,10 +16,13 @@ export default function SignInForm() {
     try {
       const result = await signIn({
         email: String(data.get('email') ?? ''),
+        accountType: checkoutCart ? 'customer' : undefined,
         password: String(data.get('password') ?? ''),
       });
       if (result.ok && result.data.role) {
-        router.replace(dashboard[result.data.role]);
+        router.replace(checkoutCart && result.data.role === 'customer'
+          ? '/checkout?cart=' + encodeURIComponent(checkoutCart)
+          : dashboard[result.data.role]);
         router.refresh();
       } else {
         setError(result.ok ? 'No dashboard is available for this account.' : result.error.message);

@@ -21,6 +21,10 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
       return { order: earlier, guestTrackingToken: earlier.customerId ? null : earlier.checkoutRequestId };
     }
     const cart = await getCartAccess(input.cartId);
+    const session = await readSession();
+    if (cart.mode !== 'dine_in' && session.role !== 'customer') {
+      throw new RuleError('Sign in as a customer to place a pickup or delivery order.');
+    }
     const name = requireText(input.contactName, 'Contact name', 120);
     const phone = validatePhone(input.contactPhone) ? input.contactPhone.trim() : null;
     if (!phone && (cart.mode !== 'dine_in' || (input.contactPhone != null && input.contactPhone !== ''))) {
@@ -46,7 +50,6 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
     if (cart.mode !== 'dine_in' && !['online_banking','e_wallet','card'].includes(input.paymentMethod))
       throw new RuleError('Choose a simulated payment method.');
     const priced = await priceCart(cart, input);
-    const session = await readSession();
     let visitId: string | null = null;
     if (cart.mode === 'dine_in') {
       const [table] = await store.list('tables', { qrToken: cart.tableToken ?? '' });
