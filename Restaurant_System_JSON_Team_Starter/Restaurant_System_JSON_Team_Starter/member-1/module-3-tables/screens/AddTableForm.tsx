@@ -72,7 +72,7 @@ export default function AddTableForm({ restaurantId, currentCount }: {
               className="field"
               type="number"
               min={0}
-              max={999}
+              max={200}
               value={count}
               onChange={event => setCount(event.target.value)}
               required
@@ -81,7 +81,7 @@ export default function AddTableForm({ restaurantId, currentCount }: {
               type="button"
               className="button button-secondary"
               aria-label="Increase total number of tables"
-              disabled={pending || validCount >= 999}
+              disabled={pending || validCount >= 200}
               onClick={() => stepCount(1)}
             >
               +
@@ -95,7 +95,7 @@ export default function AddTableForm({ restaurantId, currentCount }: {
           </button>
           {currentCount > 0 && (
             <Link className="button button-secondary" href="/owner/tables/print">
-              View table QR code
+              View table / QR code
             </Link>
           )}
         </div>

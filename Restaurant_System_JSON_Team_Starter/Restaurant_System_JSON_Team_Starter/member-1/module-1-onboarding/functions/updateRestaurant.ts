@@ -13,7 +13,7 @@ export async function updateRestaurant(restaurantId: T.ID, input: T.RestaurantUp
     return store.update('restaurants', restaurantId, {
       name: field(input.name, 'Restaurant name', 2, 120), address: field(input.address, 'Address', 5, 250),
       phone: phone(input.phone), bio: field(input.bio, 'Description', 0, 500), isOpen: input.isOpen,
-      taxRateBps: integer(input.taxRateBps, 'Tax basis points', 0, 10000),
+      taxRateBps: integer(input.taxRateBps, 'Tax basis points', 0, 16000),
       deliveryFeeSen: integer(input.deliveryFeeSen, 'Delivery fee in sen', 0, 100000),
     });
   }));

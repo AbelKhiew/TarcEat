@@ -22,8 +22,8 @@ export default async function RestaurantProfileForm() {
       });
     }}>
       <Field name="name" label="Name" minLength={2} maxLength={120} value={restaurant.name} /><Field name="address" label="Address" minLength={5} maxLength={250} value={restaurant.address} />
-      <Field name="phone" label="Phone" type="tel" minLength={8} maxLength={20} pattern="\+?(?:[0-9][ \-]*){8,}" value={restaurant.phone} /><Field name="bio" label="Description" maxLength={500} value={restaurant.bio} required={false} />
-      <Field name="tax" label="Tax in basis points (600 = 6%)" type="number" min={0} max={10000} value={restaurant.taxRateBps} />
+      <Field name="phone" label="Phone" type="tel" minLength={8} maxLength={20} pattern="\+?(?:[0-9][ \-]*){8,}" value={restaurant.phone} title="Enter a valid phone number" /><Field name="bio" label="Description" maxLength={500} value={restaurant.bio} required={false} />
+      <Field name="tax" label="Tax in basis points (600 = 6%)" type="number" min={0} max={16000} value={restaurant.taxRateBps} />
       <Field name="fee" label="Delivery fee in sen" type="number" min={0} max={100000} value={restaurant.deliveryFeeSen} />
       <label><input type="checkbox" name="open" defaultChecked={restaurant.isOpen} /> Open for new orders when active</label>
     </ActionForm>}
