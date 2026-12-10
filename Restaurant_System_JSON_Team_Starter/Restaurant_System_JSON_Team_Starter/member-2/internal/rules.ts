@@ -28,6 +28,12 @@ export async function getCartAccess(cartId: string): Promise<T.Cart> {
   if (cart.customerId && cart.customerId !== session.profileId) throw new RuleError('You cannot access another customer cart.');
   return cart;
 }
+export async function requireDineInTable(cart: T.Cart) {
+  const token = requireText(cart.tableToken, 'Table QR token', 200);
+  const [table] = await store.list('tables', { restaurantId: cart.restaurantId, qrToken: token });
+  if (!table) throw new RuleError('Scan a valid table QR code for this restaurant.');
+  return table;
+}
 export async function eligibleRestaurant(restaurantId: string) {
   const restaurant = await store.get('restaurants', requireText(restaurantId, 'Restaurant ID', 200));
   if (!restaurant || restaurant.status !== 'active' || !restaurant.isOpen)

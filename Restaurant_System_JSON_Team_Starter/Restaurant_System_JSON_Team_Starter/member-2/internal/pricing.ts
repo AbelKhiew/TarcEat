@@ -3,7 +3,7 @@ import { store } from '@/shared/storage';
 import { RuleError } from '@/shared/auth/permissions';
 import { readSession } from '@/shared/auth/devSession';
 import type * as T from '@/shared/types';
-import { eligibleRestaurant, requireQuantity, validateNote } from './rules';
+import { eligibleRestaurant, requireDineInTable, requireQuantity, validateNote } from './rules';
 
 /** Read prices from the current menu, not from the browser. */
 export async function priceCart(cart: T.Cart, input?: T.CheckoutInput) {
@@ -18,6 +18,7 @@ export async function priceCart(cart: T.Cart, input?: T.CheckoutInput) {
   }
   const restaurant = await eligibleRestaurant(cart.restaurantId);
   if (!cart.lines.length) throw new RuleError('Your cart is empty.');
+  const table = cart.mode === 'dine_in' ? await requireDineInTable(cart) : null;
   let subtotalSen = 0;
   const lines: { item: T.MenuItem; quantity: number; note: string; lineTotalSen: number }[] = [];
   for (const line of cart.lines) {
@@ -61,6 +62,6 @@ export async function priceCart(cart: T.Cart, input?: T.CheckoutInput) {
   const deliveryFeeSen = cart.mode === 'delivery' ? restaurant.deliveryFeeSen : 0;
   return {
     totals: { subtotalSen, discountSen, taxSen, deliveryFeeSen, totalSen: subtotalSen - discountSen + taxSen + deliveryFeeSen } satisfies T.CheckoutPreview,
-    lines, voucherId, customerVoucherId,
+    lines, voucherId, customerVoucherId, table,
   };
 }
