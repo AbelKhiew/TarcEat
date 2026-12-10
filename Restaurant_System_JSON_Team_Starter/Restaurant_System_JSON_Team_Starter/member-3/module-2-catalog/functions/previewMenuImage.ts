@@ -3,12 +3,14 @@
 import { requireRole, result, RuleError } from '@/shared/auth/permissions';
 import type { ServiceResult } from '@/shared/types';
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 export async function previewMenuImage(file: File): Promise<ServiceResult<string>> {
   return result(async () => {
     await requireRole('owner');
-    if (!(file instanceof File) || file.size === 0 || file.size > 512 * 1024 ||
+    if (!(file instanceof File) || file.size === 0 || file.size > MAX_IMAGE_BYTES ||
         !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      throw new RuleError('Choose a PNG, JPEG or WebP image up to 512 KB.');
+      throw new RuleError('Choose a PNG, JPEG or WebP image up to 5 MB.');
     }
     const bytes = Buffer.from(await file.arrayBuffer());
     const signatures = {

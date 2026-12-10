@@ -6,5 +6,6 @@ export { listMenuItems } from "./functions/listMenuItems";
 export { createMenuItem } from "./functions/createMenuItem";
 export { updateMenuItem } from "./functions/updateMenuItem";
 export { archiveMenuItem } from "./functions/archiveMenuItem";
+export { deleteMenuItem } from "./functions/deleteMenuItem";
 export { setItemAvailability } from "./functions/setItemAvailability";
 export { previewMenuImage } from "./functions/previewMenuImage";

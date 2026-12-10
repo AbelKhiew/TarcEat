@@ -158,7 +158,7 @@ export default function CheckoutForm() {
         </> : <p>{currentQuote?.error || 'Calculating total…'}</p>}
       </div>
       <button type="submit" className="button" disabled={busy || profileLoading || !requestId || !totals}>{busy ? 'Placing order…' : 'Place order'}</button>
-      <Link href={'/menu?restaurant=' + encodeURIComponent(cart.restaurantId) + '&cart=' + encodeURIComponent(cart.id)}>Back to cart</Link>
+      <Link className="button button-secondary" href={'/menu?restaurant=' + encodeURIComponent(cart.restaurantId) + '&cart=' + encodeURIComponent(cart.id)}>Back to cart</Link>
     </form>}
     {message && cart && <p role="alert" className="notice notice-warning">{message}</p>}
   </section>;

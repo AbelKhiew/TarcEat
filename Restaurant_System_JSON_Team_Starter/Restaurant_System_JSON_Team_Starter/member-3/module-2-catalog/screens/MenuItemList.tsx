@@ -3,21 +3,16 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { getSession } from '@/shared/auth/getSession';
-import type { Category, MenuItem, MenuItemInput } from '@/shared/types';
-import { archiveMenuItem } from '../functions/archiveMenuItem';
-import { createMenuItem } from '../functions/createMenuItem';
-import { listCategories } from '../functions/listCategories';
+import type { MenuItem } from '@/shared/types';
+import { deleteMenuItem } from '../functions/deleteMenuItem';
 import { listMenuItems } from '../functions/listMenuItems';
 import { setItemAvailability } from '../functions/setItemAvailability';
-import { updateMenuItem } from '../functions/updateMenuItem';
-import MenuItemForm from './MenuItemForm';
 import AvailabilityToggle from './AvailabilityToggle';
 
 export default function MenuItemList() {
   const [restaurantId, setRestaurantId] = useState('');
   const [items, setItems] = useState<MenuItem[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [editing, setEditing] = useState<MenuItem | null>(null);
+  const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
 
@@ -30,56 +25,105 @@ export default function MenuItemList() {
       return;
     }
     setRestaurantId(id);
-    const [menu, groups] = await Promise.all([listMenuItems(id), listCategories(id)]);
+    const menu = await listMenuItems(id);
     if (menu.ok) setItems(menu.data);
     else setError(menu.error.message);
-    if (groups.ok) setCategories(groups.data);
-    else setError(groups.error.message);
     setBusy(false);
   }, []);
-  useEffect(() => { void load(); }, [load]);
 
-  async function save(input: MenuItemInput) {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('menuStatus');
+    if (status === 'added') setNotice('Menu item added successfully.');
+    else if (status === 'updated') setNotice('Menu item updated successfully.');
+    if (status) {
+      params.delete('menuStatus');
+      const query = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
+    }
+    void load();
+  }, [load]);
+
+  async function toggleAvailability(item: MenuItem) {
     setBusy(true);
     setError('');
-    const response = editing ? await updateMenuItem(editing.id, input) : await createMenuItem(restaurantId, input);
+    setNotice('');
+    const response = await setItemAvailability(item.id, !item.isAvailable);
     if (response.ok) {
-      setEditing(null);
+      setNotice(`Menu item marked as ${!item.isAvailable ? 'available' : 'sold out'}.`);
       await load();
-    } else { setError(response.error.message); setBusy(false); }
-    return response.ok;
+    } else {
+      setError(response.error.message);
+      setBusy(false);
+    }
   }
 
-  async function change(item: MenuItem, archive: boolean) {
-    if (archive && !window.confirm('Archive this menu item?')) return;
+  async function removeItem(item: MenuItem) {
+    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
     setBusy(true);
     setError('');
-    const response = archive ? await archiveMenuItem(item.id) : await setItemAvailability(item.id, !item.isAvailable);
+    setNotice('');
+    const response = await deleteMenuItem(item.id);
     if (response.ok) {
-      if (editing?.id === item.id) setEditing(null);
+      setNotice('Menu item deleted successfully.');
       await load();
-    } else { setError(response.error.message); setBusy(false); }
+    } else {
+      setError(`Menu item could not be deleted: ${response.error.message}`);
+      setBusy(false);
+    }
   }
 
-  return <section className="panel stack">
-    <h1>Menu items</h1>
-    {error && <p role="alert" className="notice notice-error">{error}</p>}
-    {busy && <p role="status" className="muted">Loading or saving menu…</p>}
-    {restaurantId && <>
-      <Link href="/owner/categories">Manage categories</Link>
-      {categories.length > 0 && <MenuItemForm key={editing?.id ?? 'new'} item={editing} categories={categories} busy={busy} save={save} cancel={() => setEditing(null)} />}
-      {!busy && !items.length && <p className="muted">No menu items yet.</p>}
-      <div className="grid">
-        {items.map(item => <article className="panel stack" key={item.id}>
-          <h2>{item.name}</h2>
-          <p>RM {(item.priceSen / 100).toFixed(2)} · {item.isAvailable ? 'Available' : 'Sold out'}</p>
-          <div>
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => setEditing(item)}>Edit</button>{' '}
-            <AvailabilityToggle isAvailable={item.isAvailable} disabled={busy} toggle={() => void change(item, false)} />{' '}
-            <button type="button" className="button-secondary" disabled={busy} onClick={() => void change(item, true)}>Archive</button>
+  return (
+    <section className="panel stack">
+      <h1>Menu items</h1>
+      {notice && <p role="status" className="notice notice-success">{notice}</p>}
+      {error && <p role="alert" className="notice notice-error">{error}</p>}
+      {busy && <p role="status" className="muted">Loading or saving menu…</p>}
+      {restaurantId && (
+        <>
+          <div className="actions-row">
+            <Link className="button" href="/owner/menu/new">Add new item</Link>
+            <Link className="button button-secondary" href="/owner/categories">Manage categories</Link>
           </div>
-        </article>)}
-      </div>
-    </>}
-  </section>;
+          {!busy && !items.length && <p className="muted">No menu items yet.</p>}
+          <div className="grid">
+            {items.map(item => (
+              <article className="panel stack" key={item.id}>
+                {item.imageUrl && (
+                  <img className="upload-preview-thumb" src={item.imageUrl} alt={item.name} />
+                )}
+                <h2>{item.name}</h2>
+                <p>RM {(item.priceSen / 100).toFixed(2)} · {item.isAvailable ? 'Available' : 'Sold out'}</p>
+                <div className="actions-row">
+                  <Link
+                    className="button button-secondary"
+                    href={`/owner/menu/${item.id}/edit`}
+                    aria-label={`Edit ${item.name}`}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    Edit
+                  </Link>
+                  <AvailabilityToggle
+                    isAvailable={item.isAvailable}
+                    disabled={busy}
+                    toggle={() => void toggleAvailability(item)}
+                  />
+                  <button
+                    type="button"
+                    className="button button-danger"
+                    disabled={busy}
+                    onClick={() => void removeItem(item)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
 }

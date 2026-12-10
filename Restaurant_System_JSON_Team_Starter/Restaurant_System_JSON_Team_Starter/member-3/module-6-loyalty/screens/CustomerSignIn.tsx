@@ -24,6 +24,6 @@ export default function CustomerSignIn() {
       <label>Password <input className="field" name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
       <button className="button" disabled={busy}>Sign in</button>
     </form>
-    <Link href="/register/customer">Create a customer account</Link>
+    <div className="actions-row"><Link className="button button-secondary" href="/register/customer">Create a customer account</Link></div>
   </section>;
 }

@@ -7,7 +7,7 @@ import './qrPrint.css';
 export default function QrPrintLayout({ tables }: { tables: { number: number; url: string }[] }) {
   return <section className="stack">
     <div className="member-nav qr-print-controls">
-      <Link href="/owner#tables">Back to tables</Link>
+      <Link className="button button-secondary" href="/owner#tables">Back to tables</Link>
       <button className="button" disabled={tables.length === 0} onClick={() => window.print()}>Print QR codes</button>
     </div>
     <h1>Table QR codes</h1>

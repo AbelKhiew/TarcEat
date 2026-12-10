@@ -125,7 +125,7 @@ export default function KitchenQueue() {
   };
   return <section className="stack"><p className="eyebrow">Module 4 · Restaurant Owner</p><h1>Kitchen Order Queue</h1>
     <p className="muted">Orders: Pending → Preparing → Ready. Pickup and delivery can then be completed.</p>
-    <div className="panel stack">{!restaurantId && <Link href="/owner#restaurants">Select a restaurant first</Link>}<label>My restaurant<select className="field" value={restaurantId} disabled>
+    <div className="panel stack">{!restaurantId && <div className="actions-row"><Link className="button button-secondary" href="/owner#restaurants">Select a restaurant first</Link></div>}<label>My restaurant<select className="field" value={restaurantId} disabled>
       {restaurants.length === 0 && <option value="">Sign in as restaurant owner</option>}
       {restaurants.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <button className="button button-secondary" onClick={() => void toggleSound()}>{sound ? 'Disable' : 'Enable'} sound notification</button>
@@ -156,11 +156,10 @@ export default function KitchenQueue() {
                   Move to {order.status === 'pending' ? 'Preparing' : 'Ready'}</button>}
               {order.status === 'ready' && order.mode !== 'dine_in' && <button className="button" disabled={busy}
                 onClick={() => void run(() => completeTakeawayOrder(order.id))}>Mark Completed</button>}
-              {order.status === 'ready' && order.mode === 'dine_in' && order.visitId && <Link href={'/owner/invoices?visit=' + encodeURIComponent(order.visitId)}>Finish at table invoice</Link>}
+              {order.status === 'ready' && order.mode === 'dine_in' && order.visitId && <Link className="button button-secondary" href={'/owner/invoices?visit=' + encodeURIComponent(order.visitId)}>Finish at table invoice</Link>}
               {['completed','cancelled'].includes(order.status) && <button className="button button-secondary" disabled={busy} onClick={() => void run(() => archiveOrder(order.id))}>Archive</button>}
           </article>)}</div>}
       </section>;
     })}
-    <div style={{display:'flex',gap:16,flexWrap:'wrap'}}><Link href="/owner/invoices">Table invoices</Link><Link href="/owner/cancellations">Cancellation requests</Link><Link href="/owner/receipts">Receipts</Link></div>
   </section>;
 }

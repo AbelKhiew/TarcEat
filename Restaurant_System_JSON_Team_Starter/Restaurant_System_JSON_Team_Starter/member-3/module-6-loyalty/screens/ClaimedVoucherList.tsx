@@ -7,7 +7,7 @@ export default async function ClaimedVoucherList() {
   await connection();
   const response = await listMyVouchers();
   return <section className="panel stack">
-    <Link href="/account">My account</Link>
+    <div className="actions-row"><Link className="button button-secondary" href="/account">My account</Link></div>
     <h1>My vouchers</h1>
     {!response.ok ? <p role="alert" className="notice notice-error">{response.error.message}</p> : <>
       {response.data.length ? <div className="grid">{response.data.map(claim => <article className="panel stack" key={claim.id}>

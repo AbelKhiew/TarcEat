@@ -10,7 +10,7 @@ export default async function RestaurantProfileForm() {
   const [response, session] = await Promise.all([listMyRestaurants(), getSession()]);
   if (!response.ok) return <p className="notice notice-error">{response.error.message}</p>;
   const restaurant = response.data.find(row => session.ok && row.id === session.data.selectedRestaurantId);
-  if (!restaurant) return <Link href="/owner/restaurants">Select a restaurant first</Link>;
+  if (!restaurant) return <Link className="button button-secondary" href="/owner/restaurants">Select a restaurant first</Link>;
   const id = restaurant.id;
   return <section className="panel stack"><h1>{restaurant.name}</h1><p>Platform status: {restaurant.status}</p>
     {restaurant.status !== 'archived' && <ActionForm key={id} label="Save profile" run={async data => {
@@ -27,6 +27,6 @@ export default async function RestaurantProfileForm() {
       <Field name="fee" label="Delivery fee in sen" type="number" min={0} max={100000} value={restaurant.deliveryFeeSen} />
       <label><input type="checkbox" name="open" defaultChecked={restaurant.isOpen} /> Open for new orders when active</label>
     </ActionForm>}
-    <Link href="/owner/tables">Manage tables</Link>
+    <div className="actions-row"><Link className="button button-secondary" href="/owner/tables">Manage tables</Link></div>
   </section>;
 }

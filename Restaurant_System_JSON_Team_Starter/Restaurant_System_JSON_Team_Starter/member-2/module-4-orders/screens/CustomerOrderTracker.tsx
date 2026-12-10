@@ -91,6 +91,6 @@ export default function CustomerOrderTracker() {
       {trackingError && <p role="status" className="notice notice-warning">{trackingError}</p>}
       {message && <p role="status" className="notice notice-warning">{message}</p>}
     </div>
-    <Link href="/restaurants">Browse restaurants</Link>
+    <div className="actions-row"><Link className="button button-secondary" href="/restaurants">Browse restaurants</Link></div>
   </section>;
 }

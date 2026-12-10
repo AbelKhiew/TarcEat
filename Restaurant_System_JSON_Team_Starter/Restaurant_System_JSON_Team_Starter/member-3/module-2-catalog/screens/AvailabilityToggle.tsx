@@ -5,7 +5,7 @@ export default function AvailabilityToggle({ isAvailable, disabled, toggle }: {
   disabled: boolean;
   toggle: () => void;
 }) {
-  return <button type="button" className="button-secondary" disabled={disabled} onClick={toggle}>
+  return <button type="button" className="button button-secondary" disabled={disabled} onClick={toggle}>
     {isAvailable ? 'Mark sold out' : 'Make available'}
   </button>;
 }

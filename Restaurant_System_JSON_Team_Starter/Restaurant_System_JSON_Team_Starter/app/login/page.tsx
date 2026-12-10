@@ -11,8 +11,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <h1>Sign in</h1>
     {cartId && <p className="notice">Sign in with a customer account to continue pickup or delivery checkout.</p>}
     <SignInForm checkoutCart={cartId} />
-    <Link href="/register/customer">Create a customer account</Link>
-    <Link href="/register/owner">Create an owner account</Link>
+    <div className="actions-row">
+      <Link className="button button-secondary" href="/register/customer">Create a customer account</Link>
+      <Link className="button button-secondary" href="/register/owner">Create an owner account</Link>
+    </div>
     {process.env.NODE_ENV === 'development' && <aside className="notice">
       Demo password: Demo12345<br />Owner: sarah.owner@example.test<br />Root Admin: admin@example.test
     </aside>}

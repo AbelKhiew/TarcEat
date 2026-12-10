@@ -51,9 +51,12 @@ export async function validateMenuItem(restaurantId: string, input: MenuItemInpu
   const category = await store.get('categories', input.categoryId);
   if (!category || category.restaurantId !== restaurantId) throw new RuleError('Choose a category for this restaurant.');
   const imageUrl = input.imageUrl;
-  if (imageUrl !== null && (typeof imageUrl !== 'string' || imageUrl.length > 2048 ||
-      !/^https:\/\/[^\s]+$/i.test(imageUrl) || !URL.canParse(imageUrl))) {
-    throw new RuleError('Enter a valid HTTPS image URL.');
+  const isDataImage = typeof imageUrl === 'string' && imageUrl.length <= 8 * 1024 * 1024 &&
+    /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(imageUrl);
+  const isHttpsUrl = typeof imageUrl === 'string' && imageUrl.length <= 2048 &&
+    /^https:\/\/[^\s]+$/i.test(imageUrl) && URL.canParse(imageUrl);
+  if (imageUrl !== null && !isDataImage && !isHttpsUrl) {
+    throw new RuleError('Upload a valid PNG, JPEG, or WebP food image.');
   }
   return { name: input.name.trim(), description: input.description.trim(), categoryId: category.id,
     priceSen: input.priceSen, imageUrl, isAvailable: input.isAvailable };

@@ -20,7 +20,7 @@ export default async function TableList() {
   const [session, restaurants] = await Promise.all([getSession(), listMyRestaurants()]);
   if (!restaurants.ok) return <p className="notice notice-error">{restaurants.error.message}</p>;
   const restaurant = restaurants.data.find(row => session.ok && row.id === session.data.selectedRestaurantId);
-  if (!restaurant) return <Link href="/owner/restaurants">Select a restaurant first</Link>;
+  if (!restaurant) return <Link className="button button-secondary" href="/owner/restaurants">Select a restaurant first</Link>;
   const response = await listTables(restaurant.id);
   if (!response.ok) return <p className="notice notice-error">{response.error.message}</p>;
   const rows = await Promise.all(response.data.map(async table => ({
@@ -37,7 +37,7 @@ export default async function TableList() {
   const editable = restaurant.status !== 'archived';
   return <div className="stack"><h1>Tables at {restaurant.name}</h1>
     <TableOccupancyGrid tables={occupancy} />
-    {rows.length > 0 && <Link href="/owner/tables/print">Print table QR codes</Link>}
+    {rows.length > 0 && <div className="actions-row"><Link className="button button-secondary" href="/owner/tables/print">Print table QR codes</Link></div>}
     {editable && <div className="grid"><IndividualTableForm restaurantId={restaurant.id} /><BatchTableForm restaurantId={restaurant.id} /></div>}
     {rows.length === 0 && <p>No tables yet.</p>}
     <div className="grid">{rows.map(({ table, visit, url }) => <article className="panel stack" key={table.id}>

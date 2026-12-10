@@ -6,7 +6,7 @@ export default async function CustomerOrderHistory() {
   await connection();
   const response = await getMyOrderHistory();
   return <section className="panel stack">
-    <Link href="/account">My account</Link>
+    <div className="actions-row"><Link className="button button-secondary" href="/account">My account</Link></div>
     <h1>My orders</h1>
     {!response.ok ? <p role="alert" className="notice notice-error">{response.error.message}</p> :
       response.data.length ? <div className="grid">{response.data.map(order => <article className="panel stack" key={order.id}>

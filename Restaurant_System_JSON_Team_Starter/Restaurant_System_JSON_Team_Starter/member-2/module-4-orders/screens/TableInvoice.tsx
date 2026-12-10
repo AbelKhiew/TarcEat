@@ -103,6 +103,6 @@ export default function TableInvoice({
       {receipt && <p className="notice">Receipt {receipt.receiptNumber} created. Total: {money(receipt.totalSen)}</p>}
       {message && <p role="status" className="notice">{message}</p>}
     </div>
-    {allowPayment ? <Link href="/owner#tables">Back to tables</Link> : <Link href="/restaurants">Browse restaurants</Link>}
+    <div className="actions-row">{allowPayment ? <Link className="button button-secondary" href="/owner#tables">Back to tables</Link> : <Link className="button button-secondary" href="/restaurants">Browse restaurants</Link>}</div>
   </section>;
 }
