@@ -1,48 +1,12 @@
-# Real-Time Order Alert Engine — Supabase stage (not yet connected)
+# Real-Time Order Alert Engine
 
-This is the user's **selected unique feature**, separate from the current 4-second JSON polling demo.
-Only integrate after the group leader switches the project to Supabase PostgreSQL, configures RLS and agrees on actual column names.
+The owner queue uses a same-origin event stream at /owner/orders/events. The route checks the signed-in owner's restaurant access and joins a private Supabase Realtime Broadcast topic on the server. A pending-order insert sends a signal with no customer details. The queue then loads its records through the existing authorised order action.
 
-The example below assumes `orders` has columns `id`, `restaurant_id`, `order_status`, and the owner's browser already has a secure Supabase client. Adapt these to the final DB schema. Do NOT place it inside the current checker-controlled `member-2/.../functions` folder yet.
+## Supabase and deployment
 
-```typescript
-'use client';
-import { useEffect, useRef } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
+1. Apply supabase/migrations/202612100001_kitchen_order_alert.sql to the project's Supabase database. The migration expects public.orders with the existing status and camel-case "restaurantId" columns used by the storage adapter.
+2. Configure the server's SUPABASE_URL and SUPABASE_SECRET_KEY. If the private channel rejects the join with the project's opaque API key alone, set SUPABASE_REALTIME_SERVICE_ROLE_KEY to the project's enabled service-role JWT as a server-only variable. Keep these credentials away from client code.
+3. On a multi-worker deployment, set the same RESTAURANT_SESSION_SECRET for all workers if you need session cookies to survive a Supabase key rotation. The application derives a separate session-signing key from SUPABASE_SECRET_KEY when this optional setting is absent. After updating from the old process-local cookies, sign in again.
+4. Open the selected restaurant's Kitchen Order Queue and wait for “Live order alerts connected.” In a second browser, place a new order for that restaurant. Check that the banner appears without a reload, and enable sound to test the Web Audio chime. Verify that a different restaurant's order produces no alert in this queue.
 
-type PendingOrder = { id: string; restaurant_id: string; order_status: string };
-
-export function useRealtimeOrderAlert(
-  supabase: SupabaseClient,
-  restaurantId: string | null,
-  onNewOrder: (order: PendingOrder) => void
-) {
-  const seen = useRef(new Set<string>());
-
-  useEffect(() => {
-    seen.current.clear();
-    if (!restaurantId) return;
-
-    const channel = supabase.channel(`restaurant-orders-${restaurantId}`)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'orders',
-        filter: `restaurant_id=eq.${restaurantId}`,
-      }, (payload) => {
-        const order = payload.new as PendingOrder;
-        if (order.order_status !== 'pending') return;
-        if (order.restaurant_id !== restaurantId || seen.current.has(order.id)) return;
-        seen.current.add(order.id);
-        onNewOrder(order);
-      })
-      .subscribe();
-
-    return () => { void supabase.removeChannel(channel); };
-  }, [supabase, restaurantId, onNewOrder]);
-}
-```
-
-The owner screen then shows a flashing banner and calls a Web Audio chime after **Enable sound** has been clicked. Keep browser autoplay limitations and `prefers-reduced-motion` in mind.
-
-**Important:** A client-side filter is NOT a security boundary. Supabase Row Level Security must allow an owner to receive only their restaurant's order rows. Also enable Realtime publication for the orders table and verify insert events with real owner accounts. The realtime hook runs only while the dashboard is open.
+The four-second fallback keeps the queue usable when the stream is unavailable. While live, a periodic reconciliation refresh also catches missed signals during a reconnect. The browser reconnects when the server renews the stream.

@@ -26,6 +26,8 @@ export default function KitchenQueue() {
   const [busy, setBusy] = useState(false);
   const [alertIds, setAlertIds] = useState<string[]>([]);
   const [sound, setSound] = useState(false);
+  const [live, setLive] = useState(false);
+  const soundEnabled = useRef(false);
   const knownIds = useRef(new Set<string>());
   const audio = useRef<AudioContext | null>(null);
   const initialized = useRef(false);
@@ -42,38 +44,73 @@ export default function KitchenQueue() {
   useEffect(() => {
     if (!restaurantId) return;
     let active = true;
+    let connected = false;
+    let refreshing = false;
+    let refreshQueued = false;
+    let bannerTimeout: ReturnType<typeof setTimeout> | undefined;
+    const stream = new EventSource(`/owner/orders/events?restaurantId=${encodeURIComponent(restaurantId)}`);
+    setLive(false);
     async function refresh() {
-      const res = await listRestaurantOrders(restaurantId);
-      if (!active) return;
-      if (!res.ok) { setMessage(res.error.message); return; }
-      const pending = res.data.filter(order => order.status === 'pending');
-      if (initialized.current) {
-        const fresh = pending.filter(order => !knownIds.current.has(order.id));
-        if (fresh.length) {
-          setAlertIds(fresh.map(order => order.id));
-          setTimeout(() => { if (active) setAlertIds([]); }, 9000);
-          if (sound && audio.current) {
-            try { const ctx = audio.current; const oscillator = ctx.createOscillator(); const gain = ctx.createGain();
-              oscillator.frequency.value = 720; gain.gain.value = 0.09;
-              oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start();
-              oscillator.stop(ctx.currentTime + 0.23);
-            } catch { /* Sound can be blocked; the banner still works. */ }
+      if (refreshing) { refreshQueued = true; return; }
+      refreshing = true;
+      try {
+        const res = await listRestaurantOrders(restaurantId);
+        if (!active) return;
+        if (!res.ok) { setMessage(res.error.message); return; }
+        const pending = res.data.filter(order => order.status === 'pending');
+        if (initialized.current) {
+          const fresh = pending.filter(order => !knownIds.current.has(order.id));
+          if (fresh.length) {
+            setAlertIds(fresh.map(order => order.id));
+            clearTimeout(bannerTimeout);
+            bannerTimeout = setTimeout(() => { if (active) setAlertIds([]); }, 9000);
+            if (soundEnabled.current && audio.current) {
+              try {
+                const ctx = audio.current;
+                const oscillator = ctx.createOscillator();
+                const gain = ctx.createGain();
+                oscillator.frequency.value = 720;
+                gain.gain.value = 0.09;
+                oscillator.connect(gain);
+                gain.connect(ctx.destination);
+                oscillator.start();
+                oscillator.stop(ctx.currentTime + 0.23);
+              } catch { /* Sound can be blocked; the banner still works. */ }
+            }
           }
         }
+        pending.forEach(order => knownIds.current.add(order.id));
+        initialized.current = true;
+        setOrders(res.data);
+      } catch {
+        if (active) setMessage('Cannot refresh the kitchen queue.');
+      } finally {
+        refreshing = false;
+        if (active && refreshQueued) { refreshQueued = false; void refresh(); }
       }
-      pending.forEach(order => knownIds.current.add(order.id));
-      initialized.current = true;
-      setOrders(res.data);
     }
     void refresh();
-    const handle = setInterval(() => { void refresh(); }, 4000);
-    return () => { active = false; clearInterval(handle); };
-  }, [restaurantId, sound]);
+    stream.addEventListener('ready', () => { connected = true; setLive(true); void refresh(); });
+    stream.addEventListener('pending-order', () => { void refresh(); });
+    stream.onerror = () => { connected = false; setLive(false); };
+    let ticks = 0;
+    const handle = setInterval(() => {
+      ticks += 1;
+      if (!connected || ticks % 5 === 0) void refresh();
+    }, 4000);
+    return () => {
+      active = false;
+      stream.close();
+      clearInterval(handle);
+      clearTimeout(bannerTimeout);
+    };
+  }, [restaurantId]);
   const toggleSound = async () => {
-    if (sound) { setSound(false); return; }
+    if (sound) { soundEnabled.current = false; setSound(false); return; }
     try {
       audio.current ??= new AudioContext();
       await audio.current.resume();
+      soundEnabled.current = true;
       setSound(true);
     } catch { setMessage('Browser blocked sound. Visual alerts will still work.'); }
   };
@@ -92,7 +129,7 @@ export default function KitchenQueue() {
       {restaurants.length === 0 && <option value="">Sign in as restaurant owner</option>}
       {restaurants.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
       <button className="button button-secondary" onClick={() => void toggleSound()}>{sound ? 'Disable' : 'Enable'} sound notification</button>
-      <p className="muted">Orders refresh every 4 seconds.</p>
+      {restaurantId && <p className="muted" role="status">{live ? 'Live order alerts connected.' : 'Checking for orders every 4 seconds.'}</p>}
     </div>
     {alertIds.length > 0 && <div className="notice tarceat-alert" role="alert"><strong>🔔 New Pending order received! ({alertIds.length})</strong></div>}
     {message && <p className="notice" role="status">{message}</p>}

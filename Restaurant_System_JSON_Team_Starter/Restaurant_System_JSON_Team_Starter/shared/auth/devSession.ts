@@ -5,7 +5,11 @@ import { store } from '@/shared/storage';
 import type { SessionContext } from '@/shared/types';
 
 const state = globalThis as typeof globalThis & { restaurantSessionKey?: Buffer };
-const key = state.restaurantSessionKey ??= randomBytes(32);
+// Pages, server actions and the kitchen event route can run in different workers.
+const sessionSecret = process.env.RESTAURANT_SESSION_SECRET || process.env.SUPABASE_SECRET_KEY;
+const key = sessionSecret
+  ? createHmac('sha256', sessionSecret).update('tarceat:session-signing:v1').digest()
+  : (state.restaurantSessionKey ??= randomBytes(32));
 const cookie = 'restaurant_dev_session';
 const guest: SessionContext = { profileId: null, role: null, selectedRestaurantId: null };
 

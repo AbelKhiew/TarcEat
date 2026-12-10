@@ -1,0 +1,14 @@
+.qr-print-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+}
+
+.qr-print-card { text-align: center; }
+.qr-print-card .table-qr { margin: 0; }
+
+@media print {
+  .qr-print-controls, .qr-print-card figcaption { display: none; }
+  .qr-print-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qr-print-card { break-inside: avoid; box-shadow: none; }
+}
