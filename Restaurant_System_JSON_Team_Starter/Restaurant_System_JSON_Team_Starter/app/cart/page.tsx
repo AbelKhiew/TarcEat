@@ -1,5 +1,5 @@
 import MemberNavigation from '@/member-1/screens/MemberNavigation';
-import Screen from "@/member-2/module-5-checkout/screens/CartView";
+import Screen from '@/member-2/module-4-orders/screens/CustomerOrdersList';
 
 export default function Page() {
   return <><MemberNavigation /><main className="page"><Screen /></main></>;
