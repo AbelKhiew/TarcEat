@@ -4,6 +4,7 @@ export { listMyApplications } from "./functions/listMyApplications";
 export { listPendingApplications } from "./functions/listPendingApplications";
 export { approveRestaurantApplication } from "./functions/approveRestaurantApplication";
 export { rejectRestaurantApplication } from "./functions/rejectRestaurantApplication";
+export { cancelPendingApplication } from "./functions/cancelPendingApplication";
 export { deleteRejectedApplication } from "./functions/deleteRejectedApplication";
 export { listMyRestaurants } from "./functions/listMyRestaurants";
 export { listPublicRestaurants } from "./functions/listPublicRestaurants";

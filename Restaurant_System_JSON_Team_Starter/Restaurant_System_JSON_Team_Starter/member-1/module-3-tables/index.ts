@@ -1,6 +1,7 @@
 export { listTables } from "./functions/listTables";
 export { createTable } from "./functions/createTable";
 export { createTableBatch } from "./functions/createTableBatch";
+export { setTableCount } from "./functions/setTableCount";
 export { updateTable } from "./functions/updateTable";
 export { regenerateTableToken } from "./functions/regenerateTableToken";
 export { deleteTable } from "./functions/deleteTable";

@@ -11,7 +11,8 @@ export default function OwnerRegistrationForm() {
       phone: String(data.get('phone') ?? ''), password: String(data.get('password') ?? ''),
     })}>
       <Field name="name" label="Full name" minLength={2} maxLength={100} /><Field name="email" label="Email" type="email" maxLength={254} />
-      <Field name="phone" label="Phone" type="tel" minLength={8} maxLength={20} pattern="\+?(?:[0-9][ \-]*){8,}" /><Field name="password" label="Password (8–128 characters)" type="password" minLength={8} maxLength={128} />
+      <Field name="phone" label="Phone" type="tel" minLength={8} maxLength={20} pattern="^\+?(?:[0-9][ \-]*){8,20}$" title="Please enter a valid phone number." />
+      <Field name="password" label="Password (8–128 characters)" type="password" minLength={8} maxLength={128} />
     </ActionForm>
   </section>;
 }

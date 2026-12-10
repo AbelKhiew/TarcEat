@@ -10,7 +10,8 @@ export default function RestaurantApplicationForm() {
       contactPhone: String(data.get('phone') ?? ''), bio: String(data.get('bio') ?? ''),
     })}>
       <Field name="name" label="Restaurant name" minLength={2} maxLength={120} /><Field name="address" label="Address" minLength={5} maxLength={250} />
-      <Field name="phone" label="Contact phone" type="tel" minLength={8} maxLength={20} pattern="\+?(?:[0-9][ \-]*){8,}" /><Field name="bio" label="Description" maxLength={500} required={false} />
+      <Field name="phone" label="Contact phone" type="tel" minLength={8} maxLength={20} pattern="[0-9]{8,20}" title="Please enter 8 to 20 numbers only (no spaces or symbols)."/>
+      <Field name="bio" label="Description" maxLength={500} required={false} />
     </ActionForm>
   </section>;
 }

@@ -39,11 +39,15 @@ function CustomerMenu({ categories, items, addItem, disabled }: {
     {[...groups, { id: '', name: 'Menu items', items: uncategorized }].filter(group => group.items.length > 0).map(group =>
       <section className="stack" key={group.id}>
         <h2>{group.name}</h2>
-        <div className="grid">{group.items.map(item => <article className="panel stack" key={item.id}>
-          {item.imageUrl && <img src={item.imageUrl} alt="" loading="lazy" className="customer-menu-image" />}
-          <h3>{item.name}</h3>
-          {item.description && <p>{item.description}</p>}
-          <p>RM {(item.priceSen / 100).toFixed(2)}</p>
+        <div className="stack">{group.items.map(item => <article className="panel menu-dish-row" key={item.id}>
+          <div className="menu-dish-main">
+            {item.imageUrl && <img src={item.imageUrl} alt={item.name} loading="lazy" className="menu-dish-thumb" />}
+            <div className="menu-dish-info">
+              <h3>{item.name}</h3>
+              {item.description && <p className="muted">{item.description}</p>}
+              <p><strong>RM {(item.priceSen / 100).toFixed(2)}</strong></p>
+            </div>
+          </div>
           <button type="button" className="button" disabled={disabled || !item.isAvailable}
             onClick={() => addItem(item.id)}>{item.isAvailable ? 'Add to cart' : 'Sold out'}</button>
         </article>)}</div>
@@ -193,18 +197,13 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
     return sum + price * (drafts[line.id]?.quantity ?? line.quantity);
   }, 0) ?? 0;
 
+  const selectedRestaurantName = restaurants.find(restaurant => restaurant.id === restaurantId)?.name;
+
   return <div className="stack">
-    <h1>TarcEAT menu</h1>
+    <h1>{selectedRestaurantName ?? 'Menu'}</h1>
     <section className="panel stack">
       <h2>Order details</h2>
-      <label>Restaurant <select className="field" value={restaurantId} disabled={controlsDisabled || !!cart || !!tableToken}
-        onChange={event => { setRestaurantId(event.target.value); setMenu(null); }}>
-        <option value="">Select a restaurant</option>
-        {restaurantId && !restaurants.some(restaurant => restaurant.id === restaurantId) &&
-          <option value={restaurantId}>{restaurantId}</option>}
-        {restaurants.map(restaurant => <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>)}
-      </select></label>
-      <label>Order method <select className="field" value={mode} disabled={controlsDisabled}
+      <label>Order method (Scan QR for dine in) <select className="field" value={mode} disabled={controlsDisabled}
         onChange={event => {
           const nextMode = event.target.value as OrderMode;
           setMode(nextMode);
@@ -224,7 +223,7 @@ export default function CartView({ initialRestaurantId = '', initialTableToken =
         rememberCart(cartData(await addCartItem(saved.id, { itemId, quantity: 1, note: '' })));
       })} /> : <p role="status" className="notice">{menuError || 'Loading the menu…'}</p>)}
     {!!cart && <section className="panel stack">
-      <h2>Your items</h2>
+      <h1>Your items</h1>
       {cart.lines.length === 0 && <p className="muted">Your cart is empty. Add something from the menu.</p>}
       {cart.lines.map(line => {
         const item = currentMenu?.items.find(entry => entry.id === line.itemId);

@@ -2,7 +2,6 @@
 import { store } from '@/shared/storage';
 import { serializeChanges } from '@/shared/storage/serializeChanges';
 import { requireRole, result, RuleError } from '@/shared/auth/permissions';
-import { phone } from '@/member-1/validation';
 import type * as T from '@/shared/types';
 
 export async function approveRestaurantApplication(applicationId: T.ID): Promise<T.ServiceResult<T.Restaurant>> {
