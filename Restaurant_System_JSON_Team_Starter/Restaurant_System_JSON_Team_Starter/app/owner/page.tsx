@@ -9,6 +9,7 @@ import RestaurantSwitcher from '@/member-1/module-1-onboarding/screens/Restauran
 import TableList from '@/member-1/module-3-tables/screens/TableList';
 import ActionForm from '@/member-1/screens/ActionForm';
 import KitchenQueue from '@/member-2/module-4-orders/screens/KitchenQueue';
+import DailySalesReport from '@/member-2/module-4-orders/screens/DailySalesReport';
 import MenuItemList from '@/member-3/module-2-catalog/screens/MenuItemList';
 import RestaurantVoucherManager from '@/member-3/module-6-loyalty/screens/RestaurantVoucherManager';
 import { getSession } from '@/shared/auth/getSession';
@@ -23,6 +24,7 @@ const sections = [
   { id: 'menu', title: 'Menu', Screen: MenuItemList },
   { id: 'tables', title: 'Tables & QR codes', Screen: TableList },
   { id: 'orders', title: 'Kitchen orders', Screen: KitchenQueue },
+  { id: 'daily-report', title: 'Daily Report', Screen: DailySalesReport },
   { id: 'vouchers', title: 'Restaurant vouchers', Screen: RestaurantVoucherManager },
 ];
 

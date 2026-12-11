@@ -3,11 +3,12 @@ import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ServiceResult } from '@/shared/types';
 
-export default function ActionForm({ children, label, run, next }: {
+export default function ActionForm({ children, label, run, next, danger }: {
   children?: ReactNode;
   label: string;
   run: (data: FormData) => Promise<ServiceResult<unknown>>;
   next?: string;
+  danger?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -34,7 +35,7 @@ export default function ActionForm({ children, label, run, next }: {
     }
   }}>
     {children}
-    <button className="button" disabled={pending}>{pending ? 'Please wait…' : label}</button>
+    <button className={danger ? "button button-danger" : "button"} disabled={pending}>{pending ? 'Please wait…' : label}</button>
     {feedback && <p role={feedback.ok ? 'status' : 'alert'} className={feedback.ok ? 'notice' : 'notice notice-error'}>{feedback.message}</p>}
   </form>;
 }
