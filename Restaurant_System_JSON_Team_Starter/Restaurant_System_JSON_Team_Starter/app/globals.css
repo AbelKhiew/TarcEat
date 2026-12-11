@@ -262,6 +262,10 @@
   color: #f94449;
 }
 
+.voucher-form-editing {
+  border: 2px solid var(--color-primary);
+}
+
 @media (max-width: 600px) {
   .owner-restaurant-row { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
   .owner-restaurant-actions { text-align: left; }

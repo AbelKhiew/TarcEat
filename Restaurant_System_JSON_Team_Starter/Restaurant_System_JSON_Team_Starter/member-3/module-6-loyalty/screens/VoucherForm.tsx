@@ -39,7 +39,7 @@ export default function VoucherForm({ restaurantId, voucher, busy, save, cancel 
   }
 
   const expiryDate = voucher ? new Date(Date.parse(voucher.expiresAt) + 8 * 3600000).toISOString().slice(0, 10) : '';
-  return <form className="panel stack" onSubmit={submit}>
+  return <form className={voucher ? 'panel stack voucher-form-editing' : 'panel stack'} onSubmit={submit}>
     <h2>{voucher ? 'Edit voucher' : 'Create voucher'}</h2>
     <div className="grid">
       <label>Code <input className="field" name="code" pattern="[A-Za-z0-9_\-]{2,30}" title="Use 2 to 30 letters, numbers, hyphens or underscores" required minLength={2} maxLength={30} defaultValue={voucher?.code} /></label>
