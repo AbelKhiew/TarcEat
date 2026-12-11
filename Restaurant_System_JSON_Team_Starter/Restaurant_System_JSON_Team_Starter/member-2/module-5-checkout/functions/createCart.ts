@@ -19,7 +19,7 @@ export async function createCart(input: T.CartInput): Promise<T.ServiceResult<T.
       tableToken = table.qrToken;
     }
     const session = await readSession();
-    if (session.role === 'owner' || session.role === 'root_admin') throw new RuleError('Owners accounts cannot place orders.'); ');
+    if (session.role === 'owner' || session.role === 'root_admin') throw new RuleError('Owners accounts cannot place orders.');
     return store.create('carts', { id: randomUUID(), customerId: session.role === 'customer' ? session.profileId : null,
       restaurantId, mode: input.mode, tableToken,
       lines: [], updatedAt: now() });
