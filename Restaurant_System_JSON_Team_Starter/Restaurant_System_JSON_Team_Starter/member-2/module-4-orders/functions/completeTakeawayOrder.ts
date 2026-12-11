@@ -11,10 +11,13 @@ export async function completeTakeawayOrder(orderId: T.ID): Promise<T.ServiceRes
     const order = await getOrderOrError(orderId);
     await requireOwnerOfOrder(order);
     if (order.mode === 'dine_in') throw new RuleError('Complete dine-in orders using Finish / Paid for the whole table.');
-    if (order.status === 'completed') return order;
-    if (order.status !== 'ready' || order.cancellationStatus === 'requested')
+    if ((order.status !== 'ready' && order.status !== 'completed') || order.cancellationStatus === 'requested')
       throw new RuleError('The order must be Ready and have no pending cancellation request.');
-    const completed = await store.update('orders', order.id, { status: 'completed', completedAt: now() });
+    // A previous attempt may have saved Completed before its receipt or rewards.
+    // Keep its completion timestamp and retry the remaining idempotent work.
+    const completed = order.status === 'completed'
+      ? order
+      : await store.update('orders', order.id, { status: 'completed', completedAt: now() });
     const [payment] = await store.list('paymentRecords', { orderId });
     const usedPayment = payment ?? await store.create('paymentRecords', {
       id: randomUUID(), orderId, visitId: null, method: order.paymentMethod,

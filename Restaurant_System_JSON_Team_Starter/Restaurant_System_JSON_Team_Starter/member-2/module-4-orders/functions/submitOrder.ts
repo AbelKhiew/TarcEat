@@ -51,9 +51,8 @@ export async function submitOrder(input: T.CheckoutInput): Promise<T.ServiceResu
       throw new RuleError('Choose a simulated payment method.');
     const priced = await priceCart(cart, input);
     let visitId: string | null = null;
-    if (cart.mode === 'dine_in') {
-      const [table] = await store.list('tables', { qrToken: cart.tableToken ?? '' });
-      if (!table || table.restaurantId !== cart.restaurantId) throw new RuleError('Invalid table QR code.');
+    if (priced.table) {
+      const table = priced.table;
       const [open] = await store.list('visits', { tableId: table.id, status: 'open' });
       if (open) visitId = open.id;
       else {
