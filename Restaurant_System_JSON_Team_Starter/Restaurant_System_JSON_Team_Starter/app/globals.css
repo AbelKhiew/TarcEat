@@ -148,6 +148,34 @@
   gap: 16px;
 }
 
+.admin-restaurant-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  align-items: center;
+  gap: 20px;
+}
+
+.admin-restaurant-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.admin-restaurant-actions form {
+  gap: 8px;
+}
+
+.admin-restaurant-actions .button {
+  width: 100%;
+}
+
+.admin-restaurant-actions label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .restaurant-details { overflow-wrap: anywhere; }
 .restaurant-details > :last-child { margin-bottom: 0; }
 
@@ -202,11 +230,46 @@
   white-space: nowrap;
 }
 
+.owner-restaurant-actions form {
+  align-items: flex-end;
+}
+
+.owner-restaurant-actions form .button {
+  width: 100%;
+}
+
+.owner-restaurant-actions-suspended {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 380px;
+}
+
+.owner-restaurant-actions-suspended > form {
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.owner-restaurant-actions-suspended .button {
+  width: 100%;
+  white-space: normal;
+}
+
+.suspension-reason {
+  background: transparent;
+  color: #f94449;
+}
+
 @media (max-width: 600px) {
   .owner-restaurant-row { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
   .owner-restaurant-actions { text-align: left; }
   .owner-restaurant-actions > .actions-row { justify-content: flex-start; }
   .owner-restaurant-actions .button { align-self: flex-start; }
+  .owner-restaurant-actions-suspended { min-width: 0; width: 100%; gap: 12px; }
+  .admin-restaurant-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .admin-restaurant-actions { width: 100%; }
 }
 
 

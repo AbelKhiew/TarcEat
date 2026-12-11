@@ -25,9 +25,13 @@ export interface OnboardingService {
   /** Validate restaurant ownership. */
   updateRestaurant(restaurantId: T.ID, input: T.RestaurantUpdateInput): Promise<T.ServiceResult<T.Restaurant>>;
   /** Root Admin only. Suspension blocks new orders, not completion of existing orders. */
-  setRestaurantStatus(restaurantId: T.ID, status: T.RestaurantStatus): Promise<T.ServiceResult<T.Restaurant>>;
+  setRestaurantStatus(restaurantId: T.ID, status: T.RestaurantStatus, reason?: string): Promise<T.ServiceResult<T.Restaurant>>;
+  /** Owner only; archives a suspended restaurant without deleting its history. */
+  deleteSuspendedRestaurant(restaurantId: T.ID): Promise<T.ServiceResult<null>>;
   /** Preserve historical orders and receipts. */
   archiveRestaurant(restaurantId: T.ID): Promise<T.ServiceResult<T.Restaurant>>;
+  /** Root Admin only; restore an archived restaurant as active and closed. */
+  unarchiveRestaurant(restaurantId: T.ID): Promise<T.ServiceResult<T.Restaurant>>;
   /** Provide restaurant charges, ownership and new-order eligibility. */
   getRestaurantContext(restaurantId: T.ID): Promise<T.ServiceResult<T.RestaurantContext>>;
 }

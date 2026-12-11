@@ -21,8 +21,14 @@ export async function submitRestaurantApplication(input: T.RestaurantApplication
       store.list('restaurants', { ownerId: applicantOwnerId }),
     ]);
 
+    const archivedRestaurantIds = new Set(
+      restaurants.filter(restaurant => restaurant.status === 'archived').map(restaurant => restaurant.id),
+    );
     const duplicateApplication = applications.some(
-      app => app.status !== 'rejected' && normalize(app.restaurantName) === targetName && normalize(app.address) === targetAddress,
+      app => app.status !== 'rejected'
+        && !(app.status === 'approved' && app.approvedRestaurantId && archivedRestaurantIds.has(app.approvedRestaurantId))
+        && normalize(app.restaurantName) === targetName
+        && normalize(app.address) === targetAddress,
     );
     const duplicateRestaurant = restaurants.some(
       rest => rest.status !== 'archived' && normalize(rest.name) === targetName && normalize(rest.address) === targetAddress,
