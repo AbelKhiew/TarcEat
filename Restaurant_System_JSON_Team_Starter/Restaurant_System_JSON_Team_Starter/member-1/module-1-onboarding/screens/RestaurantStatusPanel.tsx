@@ -13,11 +13,11 @@ export default async function RestaurantStatusPanel() {
       <h2>{restaurant.name}</h2><p>Status: {restaurant.status}</p>
       <div className="actions-row">
         <ActionForm label={restaurant.status === 'active' ? 'Suspend' : 'Reactivate'} run={setRestaurantStatus.bind(null, restaurant.id, restaurant.status === 'active' ? 'suspended' : 'active')} />
-        <ActionForm label="Delete restaurant" danger run={async data => {
+        <ActionForm label="Archive restaurant" danger run={async data => {
           'use server';
           if (data.get('confirm') !== 'on') return { ok: false, error: { code: 'CONFIRM', message: 'Confirm removal from the active list first.' } };
           return archiveRestaurant(restaurant.id);
-        }}><label><input type="checkbox" name="confirm" required /> Remove from the active list and keep the restaurant record in history.</label></ActionForm>
+        }}><label><input type="checkbox" name="confirm" required />Confirm Archive Restaurant</label></ActionForm>
       </div>
     </article>)}
     {archived.length > 0 && <section className="stack" aria-labelledby="archived-restaurants-heading">
