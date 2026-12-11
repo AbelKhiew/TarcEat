@@ -1,6 +1,7 @@
 'use client';
 
 import { phonePattern } from '@/shared/utils/validatePhone';
+import PasswordInput from '@/shared/components/PasswordInput';
 import Link from 'next/link';
 import { useState } from 'react';
 import { registerCustomer } from '../functions/registerCustomer';
@@ -28,7 +29,7 @@ export default function CustomerRegistrationForm() {
       <label>Full name <input className="field" name="name" autoComplete="name" required maxLength={120} /></label>
       <label>Email <input className="field" name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       <label>Phone <input className="field" name="phone" type="tel" pattern={phonePattern} autoComplete="tel" required maxLength={20} /></label>
-      <label>Password <input className="field" name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} /></label>
+      <label htmlFor="customer-registration-password">Password <PasswordInput id="customer-registration-password" name="password" autoComplete="new-password" required minLength={8} maxLength={128} /></label>
       <button className="button" disabled={busy}>Create account</button>
     </form>}
   </section>;
