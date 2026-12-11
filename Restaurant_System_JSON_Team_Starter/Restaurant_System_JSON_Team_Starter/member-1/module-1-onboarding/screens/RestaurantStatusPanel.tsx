@@ -30,7 +30,7 @@ export default async function RestaurantStatusPanel() {
             return setRestaurantStatus(restaurant.id, 'suspended', String(data.get('reason') ?? ''));
           }}>
           <label htmlFor={`suspension-reason-${restaurant.id}`}>Reason for suspension</label>
-          <textarea className="field" id={`suspension-reason-${restaurant.id}`} name="reason" rows={3} minLength={1} maxLength={500} required />
+          <textarea className="field suspension-reason-input" id={`suspension-reason-${restaurant.id}`} name="reason" rows={3} minLength={1} maxLength={500} required />
           <label><input type="checkbox" name="confirm" required /> Confirm suspension</label>
         </ActionForm>
       </div>

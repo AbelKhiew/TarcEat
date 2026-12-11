@@ -262,6 +262,10 @@
   color: #f94449;
 }
 
+.suspension-reason-input {
+  resize: none;
+}
+
 .password-input-wrap {
   position: relative;
   display: block;
