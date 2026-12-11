@@ -45,7 +45,7 @@ export default function DailySalesReport() {
   return <div className="stack">
     <p className="muted">Select a date in Malaysia time (UTC+08:00). Only the selected restaurant is included.</p>
     {!restaurantId && !error && <p className="notice">Select a restaurant first to view its report.</p>}
-    <form className="actions-row" onSubmit={load}>
+    <form className="actions-row daily-report-controls" onSubmit={load}>
       <label>Business date<input className="field" type="date" required value={date} disabled={busy}
         onChange={event => { setDate(event.target.value); setReport(null); }} /></label>
       <button type="submit" className="button" disabled={!restaurantId || busy}>View daily report</button>
