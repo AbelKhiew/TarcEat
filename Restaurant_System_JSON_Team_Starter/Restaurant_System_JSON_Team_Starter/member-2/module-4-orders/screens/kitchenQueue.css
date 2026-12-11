@@ -1,0 +1,21 @@
+.kitchen-queue :is(h1, h2, h3, h4, p) { margin: 0; }
+.kitchen-queue .eyebrow { margin-bottom: 6px; }
+.kitchen-controls,
+.kitchen-ticket-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.kitchen-controls { justify-content: start; padding-block: 14px; }
+.kitchen-controls label { flex: 1 1 240px; }
+.kitchen-grid { align-items: start; }
+.kitchen-ticket { display: grid; gap: 12px; min-width: 0; padding: 16px; overflow-wrap: anywhere; }
+.kitchen-ticket-header :is(h3, h4) { font-size: 17px; }
+.kitchen-ticket-context { font-weight: 600; }
+.kitchen-status { background: var(--color-bg); }
+.kitchen-status[data-status="pending"] { background: var(--color-warning-bg); }
+.kitchen-status[data-status="preparing"] { background: var(--color-primary); color: var(--color-surface); }
+.kitchen-status[data-status="ready"] { background: var(--color-accent); }
+.kitchen-items h4 { margin-block: 6px; font-size: 14px; }
+.kitchen-items ul { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.kitchen-items li { background: var(--color-bg); border-radius: var(--radius-control); padding: 8px 10px; }
+.kitchen-items .kitchen-item-note { margin-top: 4px; padding: 4px 8px; background: var(--color-warning-bg); border-radius: 5px; white-space: pre-wrap; }
+.kitchen-ticket-meta { font-size: 14px; }
+.kitchen-ticket-meta summary { cursor: pointer; }
+.kitchen-ticket-meta p { margin-top: 6px; }
