@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { signIn } from '@/shared/auth/signIn';
+import PasswordInput from '@/shared/components/PasswordInput';
 
 export default function CustomerSignIn() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export default function CustomerSignIn() {
       setBusy(false);
     }}>
       <label>Email <input className="field" name="email" type="email" maxLength={254} autoComplete="email" required /></label>
-      <label>Password <input className="field" name="password" type="password" autoComplete="current-password" required maxLength={128} /></label>
+      <label>Password <PasswordInput name="password" autoComplete="current-password" required maxLength={128} /></label>
       <button className="button" disabled={busy}>Sign in</button>
     </form>
     <div className="actions-row"><Link className="button button-secondary" href="/register/customer">Create a customer account</Link></div>

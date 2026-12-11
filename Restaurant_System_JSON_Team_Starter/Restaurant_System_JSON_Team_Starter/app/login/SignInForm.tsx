@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signIn } from '@/shared/auth/signIn';
+import PasswordInput from '@/shared/components/PasswordInput';
 
 const dashboard = { root_admin: '/admin', owner: '/owner', customer: '/restaurants' };
 export default function SignInForm({ checkoutCart }: { checkoutCart?: string }) {
@@ -34,7 +35,7 @@ export default function SignInForm({ checkoutCart }: { checkoutCart?: string }) 
     }
   }}>
     <label>Email<input className="field" name="email" type="email" maxLength={254} autoComplete="username" required /></label>
-    <label>Password<input className="field" name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
+    <label>Password<PasswordInput name="password" autoComplete="current-password" maxLength={128} required /></label>
     <button className="button" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
     {error && <p className="notice notice-error" role="alert">{error}</p>}
   </form>;

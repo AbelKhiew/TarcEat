@@ -66,6 +66,7 @@ export default function VoucherManager({ platform }: { platform: boolean }) {
         <h2>{voucher.code}</h2>
         <p>RM {(voucher.discountSen / 100).toFixed(2)} off</p>
         <p>{platform ? (voucher.isUsable ? 'Usable' : 'Disabled') : (voucher.isUsable ? 'Active' : 'Inactive')} · {voucher.claimEnabled ? 'Claims open' : 'Claims closed'}</p>
+        <p>{voucher.isUsable ? 'Usable' : 'Disabled'} · {voucher.claimEnabled ? 'Claims open' : 'Claims closed'}</p>
         <div className="actions-row"><button type="button" className="button button-secondary" disabled={busy} onClick={() => setEditing(voucher)}>Edit</button>
           {voucher.claimEnabled && <button type="button" className="button button-secondary" disabled={busy} onClick={() => void withdraw(voucher.id)}>Withdraw</button>}
         </div>

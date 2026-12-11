@@ -11,5 +11,7 @@ export { listPublicRestaurants } from "./functions/listPublicRestaurants";
 export { listAllRestaurants } from "./functions/listAllRestaurants";
 export { updateRestaurant } from "./functions/updateRestaurant";
 export { setRestaurantStatus } from "./functions/setRestaurantStatus";
+export { deleteSuspendedRestaurant } from "./functions/deleteSuspendedRestaurant";
 export { archiveRestaurant } from "./functions/archiveRestaurant";
+export { unarchiveRestaurant } from "./functions/unarchiveRestaurant";
 export { getRestaurantContext } from "./functions/getRestaurantContext";

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Field from '@/member-1/screens/Field';
+import PasswordInput from '@/shared/components/PasswordInput';
 import { registerOwner } from '../functions/registerOwner';
 
 export default function OwnerRegistrationForm() {
@@ -47,7 +48,18 @@ export default function OwnerRegistrationForm() {
         <Field name="name" label="Full name" minLength={2} maxLength={100} />
         <Field name="email" label="Email" type="email" maxLength={254} />
         <Field name="phone" label="Phone" type="tel" minLength={8} maxLength={20} pattern="^\+?(?:[0-9][ \-]*){8,20}$" title="Please enter a valid phone number." />
-        <Field name="password" label="Password (8–128 characters)" type="password" minLength={8} maxLength={128} />
+        <label htmlFor="owner-registration-password">
+          Password (8–128 characters)
+          <PasswordInput
+            key={successOpen ? 'registered' : 'registration'}
+            id="owner-registration-password"
+            name="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            required
+          />
+        </label>
         <div className="actions-row">
           <button className="button" disabled={pending}>{pending ? 'Please wait…' : 'Create account'}</button>
         </div>
