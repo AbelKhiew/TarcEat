@@ -10,7 +10,7 @@ export type PaymentMethod = 'counter' | 'online_banking' | 'e_wallet' | 'card';
 export type CancellationStatus = 'none' | 'requested' | 'approved' | 'rejected';
 export interface Profile { id: ID; fullName: string; email: string; phone: string; address: string | null; role: Role; isActive: boolean; createdAt: ISODate; }
 export interface RestaurantApplication { id: ID; applicantOwnerId: ID; restaurantName: string; address: string; contactPhone: string; bio: string; status: 'pending' | 'approved' | 'rejected'; approvedRestaurantId: ID | null; reviewReason: string | null; reviewedBy: ID | null; createdAt: ISODate; reviewedAt: ISODate | null; }
-export interface Restaurant { id: ID; ownerId: ID; name: string; address: string; phone: string; bio: string; status: RestaurantStatus; isOpen: boolean; taxRateBps: number; deliveryFeeSen: MoneySen; createdAt: ISODate; }
+export interface Restaurant { id: ID; ownerId: ID; name: string; address: string; phone: string; bio: string; status: RestaurantStatus; suspensionReason?: string | null; isOpen: boolean; taxRateBps: number; deliveryFeeSen: MoneySen; createdAt: ISODate; }
 export interface Category { id: ID; restaurantId: ID; name: string; }
 export interface MenuItem { id: ID; restaurantId: ID; categoryId: ID; name: string; description: string; priceSen: MoneySen; imageUrl: string | null; isAvailable: boolean; archivedAt: ISODate | null; }
 export interface RestaurantTable { id: ID; restaurantId: ID; tableNumber: number; qrToken: string; }

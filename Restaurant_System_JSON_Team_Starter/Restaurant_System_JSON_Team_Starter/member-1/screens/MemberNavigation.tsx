@@ -21,7 +21,11 @@ export default async function MemberNavigation() {
         <Link href="/owner/applications">Applications</Link><Link href="/owner/restaurants">Restaurants</Link>
         <Link href="/owner/profile">Profile</Link><Link href="/owner/tables">Tables</Link>
       </>}
-      {role === 'root_admin' && <><Link href="/admin">Admin dashboard</Link><Link href="/admin/applications">Review applications</Link><Link href="/admin/restaurants">Restaurant status</Link></>}
+      {role === 'root_admin' && <>
+        <Link href="/admin/applications">Review applications</Link>
+        <Link href="/admin/restaurants">Restaurant status</Link>
+        <Link href="/admin/vouchers">Platform vouchers</Link>
+      </>}
       {role ? <ActionForm label="Sign out" run={signOut} next="/login" /> : <Link href="/login">Sign in</Link>}
     </nav>
   </NavigationSidebar>;
