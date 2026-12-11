@@ -31,8 +31,9 @@ export async function validateVoucher(input: VoucherInput, currentId?: ID): Prom
     throw new RuleError('Use positive whole numbers for limits or leave them blank.');
   }
   if (typeof input.expiresAt !== 'string' || !Number.isFinite(Date.parse(input.expiresAt)) ||
+      Date.parse(input.expiresAt) <= Date.now() ||
       typeof input.claimEnabled !== 'boolean' || typeof input.isUsable !== 'boolean') {
-    throw new RuleError('Enter a valid expiration date and voucher settings.');
+    throw new RuleError('Enter an expiration date that is today or later, and valid voucher settings.');
   }
   const matches = await store.list('vouchers', { restaurantId: input.restaurantId, code });
   if (matches.some(voucher => voucher.id !== currentId)) throw new RuleError('This code already exists in this scope.');
