@@ -47,7 +47,7 @@ export default function VoucherManager({ platform }: { platform: boolean }) {
   }
 
   async function withdraw(id: string) {
-    if (!window.confirm('Stop new claims for this voucher?')) return;
+    if (!window.confirm('Stop new claims for this voucher? The record and existing claims will be kept.')) return;
     setBusy(true);
     const response = await withdrawVoucher(id);
     setMessage(response.ok ? 'Voucher withdrawn.' : response.error.message);
@@ -65,9 +65,9 @@ export default function VoucherManager({ platform }: { platform: boolean }) {
       <div className="grid">{vouchers.map(voucher => <article className="panel stack" key={voucher.id}>
         <h2>{voucher.code}</h2>
         <p>RM {(voucher.discountSen / 100).toFixed(2)} off</p>
-        <p>{voucher.isUsable ? 'Usable' : 'Disabled'} · {voucher.claimEnabled ? 'Claims open' : 'Claims closed'}</p>
-        <div><button className="button-secondary" disabled={busy} onClick={() => setEditing(voucher)}>Edit</button>{' '}
-          {voucher.claimEnabled && <button className="button-secondary" disabled={busy} onClick={() => void withdraw(voucher.id)}>Withdraw</button>}
+        <p>{platform ? (voucher.isUsable ? 'Usable' : 'Disabled') : (voucher.isUsable ? 'Active' : 'Inactive')} · {voucher.claimEnabled ? 'Claims open' : 'Claims closed'}</p>
+        <div className="actions-row"><button type="button" className="button button-secondary" disabled={busy} onClick={() => setEditing(voucher)}>Edit</button>
+          {voucher.claimEnabled && <button type="button" className="button button-secondary" disabled={busy} onClick={() => void withdraw(voucher.id)}>Withdraw</button>}
         </div>
       </article>)}</div>
     </>}
